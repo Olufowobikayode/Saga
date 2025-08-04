@@ -1,11 +1,12 @@
-// --- START OF REFACTORED FILE frontend/src/components/HallOfVisions.tsx ---
 'use client';
 
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useVentureStore } from '@/store/ventureStore';
 import { useSagaStore } from '@/store/sagaStore';
-import { useSession } from '@/hooks/useSession'; // <-- 1. IMPORT HOOK
+import { useSession } from '@/hooks/useSession';
+
+const ANIMATION_DELAY_MULTIPLIER = 0.05;
 
 /**
  * HallOfVisions: Displays the 10 AI-generated "Vision Cards" for the user to choose from.
@@ -13,8 +14,6 @@ import { useSession } from '@/hooks/useSession'; // <-- 1. IMPORT HOOK
 export default function HallOfVisions() {
   const { visionsResult, chooseVision, error } = useVentureStore();
   const interest = useSagaStore((state) => state.brief.interest);
-
-  // --- 2. USE SESSION HOOK ---
   const { sessionId, isLoading: isSessionLoading } = useSession();
 
   const handleChooseVision = (visionId: string) => {
@@ -22,7 +21,6 @@ export default function HallOfVisions() {
       alert("Session is not yet ready. Please wait a moment.");
       return;
     }
-    // --- 3. PASS SESSION ID TO STORE ACTION ---
     chooseVision(visionId, sessionId);
   };
   
@@ -30,7 +28,6 @@ export default function HallOfVisions() {
     return <div className="text-center p-8 text-red-400">{error}</div>;
   }
   
-  // visionsResult contains the visions array and other context
   const visions = visionsResult?.visions;
 
   if (!visions || visions.length === 0) {
@@ -60,11 +57,11 @@ export default function HallOfVisions() {
             key={vision.prophecy_id}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.05 * index }}
+            transition={{ duration: 0.5, delay: ANIMATION_DELAY_MULTIPLIER * index }}
           >
             <button
               onClick={() => handleChooseVision(vision.prophecy_id)}
-              disabled={isSessionLoading} // Disable button while session is loading
+              disabled={isSessionLoading}
               className="w-full h-full bg-saga-surface p-6 rounded-lg border border-white/10 shadow-lg text-left
                          hover:border-saga-primary transition-all duration-300 group disabled:opacity-50 disabled:cursor-not-allowed"
             >
@@ -89,4 +86,3 @@ export default function HallOfVisions() {
     </motion.div>
   );
 }
-// --- END OF REFACTORED FILE frontend/src/components/HallOfVisions.tsx ---

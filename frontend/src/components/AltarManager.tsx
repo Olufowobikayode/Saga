@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useCallback } from 'react';
 import { useSagaStore } from '@/store/sagaStore';
 import { AnimatePresence } from 'framer-motion';
 import RitualScreen from './RitualScreen';
@@ -19,11 +19,11 @@ export default function AltarManager() {
 
   // A handler to be called by RitualScreen when it completes.
   // The store handles the state transition automatically upon promise resolution.
-  const handleRitualComplete = () => {
+  const handleRitualComplete = useCallback(() => {
     console.log("AltarManager acknowledges ritual completion.");
-  };
+  }, []);
 
-  const renderCurrentStage = () => {
+  const renderCurrentStage = useCallback(() => {
     switch (status) {
       case 'awaiting_query':
         return <QueryForm />;
@@ -51,12 +51,14 @@ export default function AltarManager() {
         // This handles the 'idle' state and any other unexpected states.
         return <div className="text-center p-8">Awaiting the beginning of the ritual...</div>;
     }
-  };
+  }, [status, ritualPromise, handleRitualComplete]);
 
   return (
     <div>
       <AnimatePresence mode="wait">
-        {renderCurrentStage()}
+        <div key={status}>
+          {renderCurrentStage()}
+        </div>
       </AnimatePresence>
     </div>
   );

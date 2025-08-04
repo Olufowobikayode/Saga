@@ -1,15 +1,19 @@
-// --- START OF FILE src/components/FeaturesSection.tsx ---
-'use client'; // This component uses Framer Motion for animations, so it's a client component.
+'use client';
 
 import React from 'react';
 import { motion } from 'framer-motion';
 
-// SAGA UI: Defining the structure for each feature we will display.
-const features = [
+interface Feature {
+  title: string;
+  description: string;
+  icon: string;
+}
+
+const features: Feature[] = [
   {
     title: "The All-Seeing Eye",
     description: "Saga does not guess. She dispatches a thousand digital seers to scour the live market—analyzing trends, deciphering community whispers, and identifying your rivals' weaknesses in real-time.",
-    icon: "👁️" // Using emojis as simple, powerful icons.
+    icon: "👁️"
   },
   {
     title: "The Weaver's Loom",
@@ -18,21 +22,18 @@ const features = [
   },
   {
     title: "The Runes of Action",
-    description: "Wisdom without action is worthless. Every prophecy concludes with a clear, actionable battle plan. Saga does not offer suggestions; she provides commands for you to execute on your path to victory.",
+    description: "Knowledge without action is merely academia. Saga transforms insights into executable strategies, providing clear, actionable steps that cut through market noise.",
     icon: "📜"
   }
 ];
 
 /**
  * The Features Section: The "Scroll of Power" that explains Saga's core capabilities.
- * It appears as the user scrolls down from the Hero section.
  */
 export default function FeaturesSection() {
   return (
-    // The main container for this section with vertical padding.
     <section className="py-20 px-4 w-full">
-      <div className="max-w-5xl mx-auto">
-        
+      <div className="max-w-6xl mx-auto">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -42,7 +43,7 @@ export default function FeaturesSection() {
           className="text-center mb-12"
         >
           <h2 className="font-serif text-4xl md:text-5xl font-bold text-white">
-            The Three Pillars of Prophecy
+            The Scrolls of Power
           </h2>
           <p className="mt-4 text-lg text-saga-text-dark">
             My wisdom is not born of ether, but forged in the fires of data.
@@ -50,17 +51,14 @@ export default function FeaturesSection() {
         </motion.div>
 
         {/* Grid container for the feature cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid md:grid-cols-3 gap-8">
           {features.map((feature, index) => (
             <motion.div
               key={feature.title}
-              // Each card will animate into view as the user scrolls.
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.5 }}
-              transition={{ duration: 0.5, delay: index * 0.2 }} // Staggered animation delay.
-              
-              // SAGA UI: The styling for each "ProphecyCard".
+              transition={{ duration: 0.5, delay: index * 0.2 }}
               className="bg-saga-surface p-8 rounded-lg border border-white/10 shadow-lg"
             >
               <div className="text-4xl mb-4">{feature.icon}</div>
@@ -77,4 +75,3 @@ export default function FeaturesSection() {
     </section>
   );
 }
-// --- END OF FILE src/components/FeaturesSection.tsx ---

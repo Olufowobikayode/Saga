@@ -1,6 +1,6 @@
 'use client';
 
-import React, auseState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { GrimoirePage, createScroll, updateScroll, generateTitles, generateContent, TitleConcept } from '@/services/grimoireApi';
 import InputRune from './InputRune';
@@ -13,22 +13,28 @@ interface ScriptoriumFormProps {
 
 /**
  * ScriptoriumForm: The final, multi-modal form for creating, editing,
- * and divining new scrolls with AI assistance.
+ * and managing grimoire scrolls with AI assistance
  */
 export default function ScriptoriumForm({ scroll, onClose }: ScriptoriumFormProps) {
   const [mode, setMode] = useState<'manual' | 'ai_topic' | 'ai_titles' | 'ai_content'>('manual');
-  
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
   const [summary, setSummary] = useState('');
   const [content, setContent] = useState('');
   const [tags, setTags] = useState('');
-
   const [topic, setTopic] = useState('');
   const [titleConcepts, setTitleConcepts] = useState<TitleConcept[]>([]);
-  
   const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState('');
+
+  const adminKey = (() => {
+    try {
+      return typeof window !== 'undefined' ? localStorage.getItem('saga-admin-key') : null;
+    } catch (error) {
+      console.warn('Unable to access localStorage:', error);
+      return null;
+    }
+  })();
 
   useEffect(() => {
     if (scroll) {
@@ -41,33 +47,41 @@ export default function ScriptoriumForm({ scroll, onClose }: ScriptoriumFormProp
     }
   }, [scroll]);
 
-  const adminKey = typeof window !== 'undefined' ? localStorage.getItem('saga-admin-key') : null;
-
   const handleGenerateTitles = async () => {
     if (!topic || !adminKey) return;
     setIsLoading(true);
     setMessage('Saga is divining title concepts...');
-    const concepts = await generateTitles(topic, adminKey);
-    setTitleConcepts(concepts);
-    setMode('ai_titles');
-    setIsLoading(false);
-    setMessage('');
+    try {
+      const concepts = await generateTitles(topic, adminKey);
+      setTitleConcepts(concepts);
+      setMode('ai_titles');
+    } catch (error) {
+      setMessage('Error: Failed to generate titles.');
+    } finally {
+      setIsLoading(false);
+      setMessage('');
+    }
   };
 
   const handleSelectTitle = async (concept: TitleConcept) => {
     setIsLoading(true);
     setMessage('Saga is inscribing the full scroll...');
-    const generated = await generateContent(concept.title, topic, adminKey);
-    if (generated && adminKey) {
-      setTitle(concept.title);
-      setSlug(concept.slug);
-      setSummary(generated.summary);
-      setContent(generated.content);
-      setMode('manual');
-    } else {
-      setMessage('Error: Saga could not generate the content.');
+    try {
+      const generated = await generateContent(concept.title, topic, adminKey!);
+      if (generated && adminKey) {
+        setTitle(concept.title);
+        setSlug(concept.slug);
+        setSummary(generated.summary);
+        setContent(generated.content);
+        setMode('manual');
+      } else {
+        setMessage('Error: Saga could not generate the content.');
+      }
+    } catch (error) {
+      setMessage('Error: Failed to generate content.');
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   };
 
   const handleSubmit = async () => {
@@ -82,14 +96,19 @@ export default function ScriptoriumForm({ scroll, onClose }: ScriptoriumFormProp
       tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
     };
 
-    const result = scroll
-      ? await updateScroll(scroll.id, pageData, adminKey)
-      : await createScroll(pageData, adminKey);
+    try {
+      const result = scroll
+        ? await updateScroll(scroll.id, pageData, adminKey)
+        : await createScroll(pageData, adminKey);
 
-    setMessage(result.message);
-    setIsLoading(false);
-    if (result.success) {
-      setTimeout(() => onClose(), 1500);
+      setMessage(result.message);
+      if (result.success) {
+        setTimeout(() => onClose(), 1500);
+      }
+    } catch (error) {
+      setMessage('Error: Failed to save scroll.');
+    } finally {
+      setIsLoading(false);
     }
   };
 

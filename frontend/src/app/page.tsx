@@ -1,7 +1,6 @@
-// --- START OF FILE src/app/page.tsx ---
 import HeroSection from "@/components/HeroSection";
 import FeaturesSection from "@/components/FeaturesSection";
-import CTASection from "@/components/CTASection"; // Summoning the CTA Section we just built.
+import CTASection from "@/components/CTASection";
 
 export default function LandingPage() {
   return (
@@ -10,7 +9,6 @@ export default function LandingPage() {
         The Landing Page is constructed from three thematic sections,
         creating a complete narrative for the user.
       */}
-      
       {/* 1. The grand entrance to capture attention. */}
       <HeroSection />
 
@@ -19,8 +17,6 @@ export default function LandingPage() {
 
       {/* 3. The final command to drive action. */}
       <CTASection />
-
     </main>
   );
 }
-// --- END OF FILE src/app/page.tsx ---

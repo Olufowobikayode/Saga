@@ -1,25 +1,25 @@
-// --- START OF FILE src/components/HeroSection.tsx ---
-'use client';
-
-import React from 'react';
+import { SagaButton } from './SagaButton';
 import { motion } from 'framer-motion';
-import SagaButton from './SagaButton';
-import { useRouter } from 'next/navigation'; // Import the router hook.
+import { useRouter } from 'next/navigation';
+import React from 'react';
 
 /**
  * The Hero Section: The grand, captivating entrance to Saga's temple.
- * Its purpose is to establish authority and provide the single call to action.
  */
 export default function HeroSection() {
-  const router = useRouter(); // Initialize the router.
+  const router = useRouter();
 
-  // This function now navigates the user to the consultation page.
+  // This function navigates the user to the consultation page.
   const handleConsultClick = () => {
-    router.push('/consult');
+    try {
+      router.push('/consult');
+    } catch (error) {
+      console.error('Navigation failed:', error);
+    }
   };
 
   return (
-    <section className="min-h-screen w-full flex flex-col items-center justify-center text-center p-4">
+    <section className="relative min-h-screen flex flex-col justify-center items-center px-6">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -50,4 +50,3 @@ export default function HeroSection() {
     </section>
   );
 }
-// --- END OF FILE src/components/HeroSection.tsx ---

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { useSagaStore } from '@/store/sagaStore';
 import InputRune from './InputRune';
@@ -11,21 +11,42 @@ import SagaButton from './SagaButton';
  * core query and desired tone.
  */
 export default function QueryForm() {
-  const submitQuery = useSagaStore((state) => state.submitQuery);
-  const isLoading = useSagaStore((state) => state.status === 'forging');
-
   const [interest, setInterest] = useState('');
   const [subNiche, setSubNiche] = useState('');
   const [toneText, setToneText] = useState('');
   const [toneUrl, setToneUrl] = useState('');
+  
+  const isLoading = useSagaStore((state) => state.status === 'forging');
+  const submitQuery = useSagaStore((state) => state.submitQuery);
 
-  const handleSubmit = () => {
+  const handleInterestChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setInterest(e.target.value);
+  }, []);
+
+  const handleSubNicheChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setSubNiche(e.target.value);
+  }, []);
+
+  const handleToneTextChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setToneText(e.target.value);
+  }, []);
+
+  const handleToneUrlChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setToneUrl(e.target.value);
+  }, []);
+
+  const handleSubmit = useCallback(() => {
     if (!interest) {
-      alert("The Oracle requires an Interest or Niche to begin the ritual.");
+      alert("The Oracle requires at least an Interest or Niche to cast a prophecy.");
       return;
     }
     submitQuery(interest, subNiche, toneText, toneUrl);
-  };
+  }, [interest, subNiche, toneText, toneUrl, submitQuery]);
+
+  const handleFormSubmit = useCallback((e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    handleSubmit();
+  }, [handleSubmit]);
 
   return (
     <motion.div
@@ -43,10 +64,10 @@ export default function QueryForm() {
           Step 1 of 3: Present your core query.
         </p>
       </header>
-
+      
       <div className="bg-saga-surface p-8 md:p-12 rounded-lg border border-white/10 shadow-lg">
         <form 
-          onSubmit={(e: React.FormEvent<HTMLFormElement>) => { e.preventDefault(); handleSubmit(); }} 
+          onSubmit={handleFormSubmit}
           className="space-y-8"
         >
           <InputRune
@@ -55,7 +76,7 @@ export default function QueryForm() {
             label="Interest or Niche"
             placeholder="e.g., 'sustainable home goods', 'AI-powered productivity'"
             value={interest}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInterest(e.target.value)}
+            onChange={handleInterestChange}
           />
 
           <InputRune
@@ -64,7 +85,7 @@ export default function QueryForm() {
             label="Sub-Niche or Specific Topic"
             placeholder="e.g., 'for small apartments', 'for busy professionals'"
             value={subNiche}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSubNiche(e.target.value)}
+            onChange={handleSubNicheChange}
             optional
           />
 
@@ -79,7 +100,7 @@ export default function QueryForm() {
               as="textarea"
               placeholder="Paste a sample of your writing..."
               value={toneText}
-              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setToneText(e.target.value)}
+              onChange={handleToneTextChange}
               optional
             />
             <p className="text-center my-4 font-serif text-saga-text-dark">OR</p>
@@ -90,13 +111,13 @@ export default function QueryForm() {
               type="url"
               placeholder="https://your-blog.com/about-me"
               value={toneUrl}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setToneUrl(e.target.value)}
+              onChange={handleToneUrlChange}
               optional
             />
           </div>
 
           <div className="pt-4 text-center">
-            <SagaButton onClick={handleSubmit} className="py-3 px-8 text-lg" disabled={isLoading}>
+            <SagaButton type="submit" className="py-3 px-8 text-lg" disabled={isLoading}>
               {isLoading ? "Observing Ritual..." : "Next: Declare Artifact"}
             </SagaButton>
           </div>

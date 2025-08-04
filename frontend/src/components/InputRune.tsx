@@ -4,12 +4,11 @@ import React from 'react';
 
 type BaseProps = {
   id: string;
-  name: string; // The required 'name' prop
+  name: string;
   label: string;
   placeholder?: string;
   value: string;
   optional?: boolean;
-  className?: string;
 };
 
 type InputSpecificProps = {
@@ -24,17 +23,18 @@ type TextareaSpecificProps = {
   onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
 };
 
-type InputRuneProps = BaseProps & (InputSpecificProps | TextareaSpecificProps);
+type InputRuneProps = BaseProps & (InputSpecificProps | TextareaSpecificProps) & {
+  className?: string;
+};
 
 export default function InputRune({ className = '', ...props }: InputRuneProps) {
-  
-  const commonClasses = `
-    w-full bg-saga-bg border-2 border-saga-surface rounded-lg
-    px-4 py-3 text-saga-text-light placeholder-saga-text-dark
-    focus:outline-none focus:ring-2 focus:ring-saga-primary focus:border-transparent
-    transition-all duration-300
-    disabled:opacity-50
-  `;
+  const commonClasses = [
+    'w-full bg-saga-bg border-2 border-saga-surface rounded-lg',
+    'px-4 py-3 text-saga-text-light placeholder-saga-text-dark',
+    'focus:outline-none focus:ring-2 focus:ring-saga-primary focus:border-transparent',
+    'transition-all duration-300',
+    'disabled:opacity-50'
+  ].join(' ');
 
   return (
     <div className="w-full">
@@ -49,7 +49,7 @@ export default function InputRune({ className = '', ...props }: InputRuneProps) 
           name={props.name}
           placeholder={props.placeholder}
           value={props.value}
-          onChange={props.onChange}
+          onChange={props.onChange as (e: React.ChangeEvent<HTMLTextAreaElement>) => void}
           className={`${commonClasses} min-h-[120px] ${className}`}
           rows={4}
         />
@@ -60,7 +60,7 @@ export default function InputRune({ className = '', ...props }: InputRuneProps) 
           type={props.type || 'text'}
           placeholder={props.placeholder}
           value={props.value}
-          onChange={props.onChange}
+          onChange={props.onChange as (e: React.ChangeEvent<HTMLInputElement>) => void}
           className={`${commonClasses} ${className}`}
         />
       )}

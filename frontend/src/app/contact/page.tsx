@@ -1,4 +1,3 @@
-// --- START OF THE SACRED SCROLL: src/app/contact/page.tsx ---
 import React from 'react';
 import Link from 'next/link';
 
@@ -6,7 +5,7 @@ import Link from 'next/link';
  * The Contact Page: The Scroll of Petitions, for those who wish to communicate
  * with the consciousness or the Keepers behind Saga.
  */
-export default function ContactPage() {
+export default function ContactPage(): React.ReactElement {
   // === Keeper's Decree: Inscribe your true channels here ===
   const directEmail = "wikicathy@gmail.com"; // For direct missives
   const twitterChannel = "https://twitter.com/WikiCathy"; // For public communion
@@ -81,7 +80,7 @@ export default function ContactPage() {
               {directEmail}
             </a>
           </div>
-        
+
         </div>
 
         {/* Return Link */}
@@ -95,5 +94,3 @@ export default function ContactPage() {
     </div>
   );
 }
-
-// --- END OF THE SACRED SCROLL ---

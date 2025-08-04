@@ -1,4 +1,3 @@
-// --- START OF FILE src/components/ScrollUnfurled.tsx ---
 'use client';
 
 import React from 'react';
@@ -7,8 +6,8 @@ import { motion } from 'framer-motion';
 // SAGA LOGIC: Defining the properties for this component.
 interface ScrollUnfurledProps {
   title: string;
-  content: string | object; // Can handle simple text or structured objects.
-  onBack: () => void; // A function to return to the previous screen.
+  content: string | Record<string, unknown>;
+  onBack: () => void;
 }
 
 /**
@@ -16,21 +15,32 @@ interface ScrollUnfurledProps {
  * such as generated code or a deployment guide.
  */
 export default function ScrollUnfurled({ title, content, onBack }: ScrollUnfurledProps) {
-
-  const handleCopy = () => {
-    const textToCopy = typeof content === 'string' ? content : JSON.stringify(content, null, 2);
-    navigator.clipboard.writeText(textToCopy);
+  const handleCopy = async () => {
+    try {
+      const textToCopy = typeof content === 'string' ? content : JSON.stringify(content, null, 2);
+      await navigator.clipboard.writeText(textToCopy);
+    } catch (error) {
+      console.error('Failed to copy content:', error);
+      // Fallback for older browsers or when clipboard API fails
+      const textArea = document.createElement('textarea');
+      textArea.value = typeof content === 'string' ? content : JSON.stringify(content, null, 2);
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+    }
   };
-  
+
   const renderContent = () => {
-    // For HTML code
-    if (title.toLowerCase().includes('html')) {
+    // For code content
+    if (title.toLowerCase().includes('code') || title.toLowerCase().includes('html') || title.toLowerCase().includes('script')) {
       return (
-        <pre className="text-saga-text-dark whitespace-pre-wrap font-mono bg-saga-bg p-4 rounded-md text-sm overflow-x-auto">
-          <code>{content as string}</code>
+        <pre className="bg-gray-800 p-4 rounded overflow-x-auto">
+          <code>{typeof content === 'string' ? content : JSON.stringify(content, null, 2)}</code>
         </pre>
       );
     }
+    
     // For structured guides
     if (typeof content === 'object' && content !== null) {
       return (
@@ -44,8 +54,9 @@ export default function ScrollUnfurled({ title, content, onBack }: ScrollUnfurle
         </ul>
       );
     }
+    
     // Default for plain text
-    return <p className="text-saga-text-dark whitespace-pre-wrap font-sans text-lg">{content as string}</p>;
+    return <p className="text-saga-text-dark whitespace-pre-wrap font-sans text-lg">{typeof content === 'string' ? content : JSON.stringify(content, null, 2)}</p>;
   };
 
   return (
@@ -83,4 +94,3 @@ export default function ScrollUnfurled({ title, content, onBack }: ScrollUnfurle
     </motion.div>
   );
 }
-// --- END OF FILE src/components/ScrollUnfurled.tsx ---

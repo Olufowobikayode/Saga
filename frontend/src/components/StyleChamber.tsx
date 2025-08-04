@@ -1,30 +1,22 @@
-// --- START OF REFACTORED FILE frontend/src/components/StyleChamber.tsx ---
 'use client';
 
-import React from 'react';
+import React, { useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { usePodStore } from '@/store/podStore';
-import { useSession } from '@/hooks/useSession'; // <-- 1. IMPORT HOOK
-// NEW: Importing the centralized data
+import { useSession } from '@/hooks/useSession';
 import { podStyles } from '@/lib/podOptions';
 
-/**
- * StyleChamber: Allows the user to select the artistic style for their POD niche.
- */
 export default function StyleChamber() {
   const { nicheInterest, huntOpportunities } = usePodStore();
-  
-  // --- 2. USE SESSION HOOK ---
   const { sessionId, isLoading: isSessionLoading } = useSession();
 
-  const handleStyleSelection = (styleId: string) => {
+  const handleStyleSelection = useCallback((styleId: string) => {
     if (isSessionLoading || !sessionId) {
-        alert("Session is not yet ready. Please wait a moment.");
-        return;
+      alert("Session is not yet ready. Please wait a moment.");
+      return;
     }
-    // --- 3. PASS SESSION ID TO STORE ACTION ---
     huntOpportunities(styleId, sessionId);
-  };
+  }, [isSessionLoading, sessionId, huntOpportunities]);
 
   return (
     <motion.div
@@ -46,7 +38,6 @@ export default function StyleChamber() {
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {/* Now mapping over the imported podStyles data */}
         {podStyles.map((option, index) => (
           <motion.div
             key={option.id}
@@ -74,4 +65,3 @@ export default function StyleChamber() {
     </motion.div>
   );
 }
-// --- END OF REFACTORED FILE frontend/src/components/StyleChamber.tsx ---

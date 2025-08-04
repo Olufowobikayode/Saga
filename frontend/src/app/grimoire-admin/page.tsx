@@ -1,4 +1,3 @@
-// --- START OF FILE src/app/grimoire-admin/page.tsx ---
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -16,10 +15,22 @@ type ScriptoriumView = 'login' | 'manage' | 'edit';
  * The Admin Page: A secure gateway to the Scriptorium, now a full CMS.
  */
 export default function GrimoireAdminPage() {
-  const [view, setView] = useState<ScriptoriumView>('login');
   const [adminKey, setAdminKey] = useState('');
   const [error, setError] = useState('');
+  const [view, setView] = useState<ScriptoriumView>('login');
   const [editingScroll, setEditingScroll] = useState<GrimoirePage | null>(null);
+
+  useEffect(() => {
+    try {
+      const storedKey = localStorage.getItem('saga-admin-key');
+      if (storedKey) {
+        setAdminKey(storedKey);
+        setView('manage');
+      }
+    } catch (error) {
+      console.warn('Failed to access localStorage:', error);
+    }
+  }, []);
 
   const handleLogin = () => {
     if (adminKey) {
@@ -27,16 +38,16 @@ export default function GrimoireAdminPage() {
       setView('manage');
       setError('');
     } else {
-      setError('An Admin Key must be provided to enter.');
+      setError('Please enter an admin key');
     }
   };
-  
-  useEffect(() => {
-    const storedKey = localStorage.getItem('saga-admin-key');
-    if (storedKey) {
-      setView('manage');
-    }
-  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem('saga-admin-key');
+    setAdminKey('');
+    setView('login');
+    setError('');
+  };
 
   // --- SAGA LOGIC: Functions to switch between views ---
   const handleEdit = (scroll: GrimoirePage) => {
@@ -53,7 +64,7 @@ export default function GrimoireAdminPage() {
     setView('manage');
   };
   
-  const renderView = () => {
+  const renderView = (): JSX.Element => {
     switch(view) {
       case 'manage':
         return (
@@ -74,7 +85,6 @@ export default function GrimoireAdminPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            {/* We now pass the scroll to edit and the close function to the form */}
             <ScriptoriumForm scroll={editingScroll} onClose={handleReturnToManager} /> 
           </motion.div>
         );
@@ -90,7 +100,7 @@ export default function GrimoireAdminPage() {
           </motion.div>
         );
     }
-  }
+  };
 
   return (
     <div className="bg-cosmic-gradient min-h-screen py-12 md:py-20 px-4">
@@ -108,8 +118,14 @@ export default function GrimoireAdminPage() {
           {renderView()}
         </AnimatePresence>
 
+        {view !== 'login' && (
+          <div className="mt-8 text-center">
+            <SagaButton onClick={handleLogout} variant="secondary">
+              Leave the Scriptorium
+            </SagaButton>
+          </div>
+        )}
       </div>
     </div>
   );
 }
-// --- END OF FILE src/app/grimoire-admin/page.tsx ---

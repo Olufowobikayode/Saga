@@ -1,26 +1,26 @@
-// --- START OF FILE src/components/HallOfSparks.tsx ---
 'use client';
 
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useContentStore } from '@/store/contentStore';
 
-/**
- * HallOfSparks: Displays the 5 AI-generated "Content Spark" cards for the user to choose from.
- */
 export default function HallOfSparks() {
-  // SAGA LOGIC: Get the generated sparks and the 'chooseSpark' function from the store.
-  const sparks = useContentStore((state) => state.sparks);
-  const chooseSpark = useContentStore((state) => state.chooseSpark);
-  const tacticalInterest = useContentStore((state) => state.tacticalInterest);
+  const { sparks, chooseSpark, tacticalInterest } = useContentStore((state) => ({
+    sparks: state.sparks,
+    chooseSpark: state.chooseSpark,
+    tacticalInterest: state.tacticalInterest
+  }));
 
   if (!sparks || sparks.length === 0) {
-    return <div className="text-center p-8">The threads of fate are tangled... Saga could not divine any sparks for this topic.</div>;
+    return (
+      <div className="text-center p-8">
+        The threads of fate are tangled... Saga could not divine any sparks for this topic.
+      </div>
+    );
   }
 
   return (
     <motion.div
-      key="hall-of-sparks"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -28,7 +28,7 @@ export default function HallOfSparks() {
     >
       <header className="text-center mb-12">
         <h2 className="font-serif text-4xl md:text-5xl font-bold text-white">
-          The Threads of Inspiration
+          Hall of Sparks
         </h2>
         <p className="mt-4 text-lg text-saga-text-dark">
           Five potential sagas have been sparked from the topic of "<span className="text-saga-secondary">{tacticalInterest}</span>". Choose one to weave into a masterpiece.
@@ -39,7 +39,7 @@ export default function HallOfSparks() {
         {sparks.map((spark, index) => (
           <motion.div
             key={spark.id}
-            initial={{ opacity: 0, x: -20 }}
+            initial={{ opacity: 0, x: -50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: index * 0.1 }}
           >
@@ -64,4 +64,3 @@ export default function HallOfSparks() {
     </motion.div>
   );
 }
-// --- END OF FILE src/components/HallOfSparks.tsx ---

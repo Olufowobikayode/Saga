@@ -1,4 +1,3 @@
-// --- START OF REFACTORED FILE frontend/src/components/RitualScreen.tsx ---
 'use client';
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -11,17 +10,15 @@ declare global {
   }
 }
 
-// --- CONFIGURATION ---
-const MINIMUM_RITUAL_DURATION_MS = 5000; // 5 seconds
+const DISPLAY_AD_SLOT_ID = process.env.NEXT_PUBLIC_AD_SLOT_ID || "3987431269";
+const MINIMUM_RITUAL_DURATION_MS = 3000;
 
-// A placeholder. In a real app, you would have different slots.
-const DISPLAY_AD_SLOT_ID = "3987431269"; 
-
-// --- BANNER AD COMPONENT ---
 const BannerAdVessel = () => {
   useEffect(() => {
     try {
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
+      if (typeof window !== 'undefined' && window.adsbygoogle) {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      }
     } catch (e) {
       console.error("The Lesser Tribute (Banner Ad) failed to manifest:", e);
     }
@@ -31,17 +28,14 @@ const BannerAdVessel = () => {
     <div className="fixed bottom-4 left-1/2 -translate-x-1/2 w-[320px] h-[50px] z-[100] bg-saga-surface/50">
       <ins
         className="adsbygoogle"
-        style={{ display: 'inline-block', width: '320px', height: '50px' }}
-        data-ad-client="ca-pub-1854820451701861"
-        data-ad-slot={DISPLAY_AD_SLOT_ID} 
+        data-ad-client={process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "ca-pub-1854820451701861"}
+        data-ad-slot={DISPLAY_AD_SLOT_ID}
       ></ins>
     </div>
   );
 };
 
-// --- DATA FOR ANIMATIONS ---
 const wisdomQuotes = [
-  "A strategy without data is merely a wish upon a dying star.",
   "The whispers of the market are the true winds of fortune.",
   "Victory is not seized; it is meticulously forged in the fires of preparation.",
   "Do not chase the fleeting trend. Understand the eternal need that drives it.",
@@ -56,49 +50,37 @@ const ritualSteps = [
   "Deciphering the Oracle's Final Prophecy..."
 ];
 
-// --- COMPONENT PROPS ---
 interface RitualScreenProps {
   ritualPromise: Promise<any> | null;
   onRitualComplete: () => void;
 }
 
-/**
- * RitualScreen: The Definitive Version. A self-contained, intelligent gatekeeper
- * that honors the tributeStore, manages a dual-tribute system, and synchronizes
- * with the great work of the backend by consuming a promise from the store.
- */
 export default function RitualScreen({ ritualPromise, onRitualComplete }: RitualScreenProps) {
   const [isBackendDone, setIsBackendDone] = useState(false);
   const [isAdDone, setIsAdDone] = useState(false);
   const [isMinTimeDone, setIsMinTimeDone] = useState(false);
-  const tributeTypeRef = useRef<'lesser' | 'grand' | null>(null);
-
   const [currentStep, setCurrentStep] = useState(0);
   const [currentQuote, setCurrentQuote] = useState(0);
+  const tributeTypeRef = useRef<'lesser' | 'grand' | null>(null);
 
-  // --- SYNCHRONIZATION OF FATES ---
   useEffect(() => {
     if (isBackendDone && isAdDone && isMinTimeDone) {
       onRitualComplete();
     }
   }, [isBackendDone, isAdDone, isMinTimeDone, onRitualComplete]);
 
-  // --- THE GREAT DIVINATION & RITUAL INVOCATION ---
   useEffect(() => {
-    // 1. Minimum UX Timer
     const minTimeTimeout = setTimeout(() => setIsMinTimeDone(true), MINIMUM_RITUAL_DURATION_MS);
-
-    // 2. Ad Tribute Logic
-    const { recordRitual, shouldShowGrandTribute, resetGrandTribute } = useTributeStore.getState();
-    recordRitual();
-
+    
+    const { shouldShowGrandTribute, resetGrandTribute } = useTributeStore.getState();
+    
     if (shouldShowGrandTribute()) {
       tributeTypeRef.current = 'grand';
       resetGrandTribute();
       try {
         const adBreak = {
           type: 'ad_break',
-          name: 'saga_grand_tribute', // A name for this ad break placement
+          name: 'saga_grand_tribute',
           adDismissed: () => { console.log('Ad dismissed'); setIsAdDone(true); },
           adError: (e: any) => { console.error('Ad error:', e.error); setIsAdDone(true); },
           adBreakDone: (placementInfo: any) => {
@@ -106,38 +88,39 @@ export default function RitualScreen({ ritualPromise, onRitualComplete }: Ritual
              setIsAdDone(true);
           },
         };
-        (window.adsbygoogle = window.adsbygoogle || []).push(adBreak);
+        if (typeof window !== 'undefined' && window.adsbygoogle) {
+          (window.adsbygoogle = window.adsbygoogle || []).push(adBreak);
+        } else {
+          console.error('AdSense not available');
+          setIsAdDone(true);
+        }
       } catch (e) {
         console.error("The Grand Tribute (Interstitial) failed to manifest:", e);
-        setIsAdDone(true); // Fail open to not block user
+        setIsAdDone(true);
       }
     } else {
       tributeTypeRef.current = 'lesser';
-      setIsAdDone(true); // Banner ad doesn't block, so it's considered "done" instantly
+      setIsAdDone(true);
     }
 
-    // 3. Backend Prophecy Logic
     if (ritualPromise) {
       ritualPromise
         .catch(err => {
           console.error("The backend prophecy ritual failed:", err);
-          // The store handles setting the error state. This screen's job is just to finish.
         })
         .finally(() => {
           setIsBackendDone(true);
         });
     } else {
       console.error("RitualScreen was summoned without a ritualPromise.");
-      setIsBackendDone(true); // Fail open if no promise was provided
+      setIsBackendDone(true);
     }
 
-    // Cleanup
     return () => {
       clearTimeout(minTimeTimeout);
     };
   }, [ritualPromise]);
 
-  // --- Rites for managing the visual animations of the ritual ---
   useEffect(() => {
     const stepInterval = setInterval(() => setCurrentStep(p => (p < ritualSteps.length - 1 ? p + 1 : p)), 4000);
     const quoteInterval = setInterval(() => setCurrentQuote(p => (p + 1) % wisdomQuotes.length), 5000);
@@ -185,4 +168,3 @@ export default function RitualScreen({ ritualPromise, onRitualComplete }: Ritual
     </motion.div>
   );
 }
-// --- END OF REFACTORED FILE frontend/src/components/RitualScreen.tsx ---

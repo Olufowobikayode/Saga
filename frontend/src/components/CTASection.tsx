@@ -1,22 +1,24 @@
-// --- START OF FILE src/components/CTASection.tsx ---
 'use client';
 
-import React from 'react';
+import React, { useCallback } from 'react';
 import { motion } from 'framer-motion';
+import { useRouter } from 'next/navigation';
 import SagaButton from './SagaButton';
-import { useRouter } from 'next/navigation'; // Import the router hook.
 
 /**
  * The CTA Section: The final, powerful command to the user,
  * urging them to begin their journey with Saga.
  */
 export default function CTASection() {
-  const router = useRouter(); // Initialize the router.
+  const router = useRouter();
 
-  // This function now navigates the user to the consultation page.
-  const handleConsultClick = () => {
-    router.push('/consult');
-  };
+  const handleConsultClick = useCallback(() => {
+    try {
+      router.push('/consult');
+    } catch (error) {
+      console.error('Navigation failed:', error);
+    }
+  }, [router]);
 
   return (
     <section className="py-24 px-4 w-full border-t border-white/10 bg-black/20">
@@ -46,4 +48,3 @@ export default function CTASection() {
     </section>
   );
 }
-// --- END OF FILE src/components/CTASection.tsx ---

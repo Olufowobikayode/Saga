@@ -1,5 +1,4 @@
-// --- START OF REFACTORED FILE src/app/ledger/page.tsx ---
-'use client'; 
+'use client';
 
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -7,18 +6,15 @@ import Link from 'next/link';
 import LedgerManager from '@/components/LedgerManager';
 import { useCommerceStore } from '@/store/commerceStore';
 import { useSagaStore } from '@/store/sagaStore';
-import StrategySidebar from '@/components/StrategySidebar'; // <-- 1. IMPORT THE SIDEBAR
 
 /**
  * The Hall of Commerce: The main page for the Commerce Saga Stack.
- * It is now responsible for initializing the commerceStore and displaying the sidebar.
  */
 export default function LedgerPage() {
   const router = useRouter();
-
-  const enterLedger = useCommerceStore((state) => state.enterLedger);
   const commerceStatus = useCommerceStore((state) => state.status);
   const grandStrategyInterest = useSagaStore((state) => state.brief.interest);
+  const enterLedger = useCommerceStore((state) => state.enterLedger);
 
   useEffect(() => {
     if (commerceStatus === 'idle') {
@@ -33,12 +29,7 @@ export default function LedgerPage() {
 
   return (
     <div className="bg-cosmic-gradient min-h-screen py-12 md:py-20 px-4 relative">
-      
-      {/* --- 2. ADD THE SIDEBAR COMPONENT HERE --- */}
-      <StrategySidebar />
-
       <div className="max-w-4xl mx-auto">
-        
         <header className="text-center mb-12">
           <h1 className="font-serif text-5xl md:text-6xl font-bold text-saga-secondary">
             The Merchant's Ledger
@@ -55,9 +46,7 @@ export default function LedgerPage() {
             ← Return to the Hall of Prophecies
           </Link>
         </div>
-
       </div>
     </div>
   );
 }
-// --- END OF REFACTORED FILE src/app/ledger/page.tsx ---

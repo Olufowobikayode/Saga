@@ -1,4 +1,5 @@
 import asyncio
+import json
 import logging
 import os
 from typing import Dict, Any, Optional
@@ -18,9 +19,33 @@ class KeywordRuneKeeper:
     of seekers through the APIs of Google Trends and KeywordTool.io.
     This Seer is now enhanced with caching to conserve its power (API calls).
     """
+    
     def __init__(self):
         self.keywordtool_api_key = os.environ.get("KEYWORDTOOL_IO_API_KEY")
         self.executor = ThreadPoolExecutor(max_workers=2)
+        if not self.keywordtool_api_key:
+            logger.warning("The runes of KeywordTool.io are sealed (API key not provided).")
+
+    def __enter__(self):
+        return self
+    
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        """Cleanup the thread pool executor."""
+        if hasattr(self, 'executor'):
+            self.executor.shutdown(wait=True)
+    
+    def close(self):
+        """Explicitly close the thread pool executor."""
+        if hasattr(self, 'executor'):
+            self.executor.shutdown(wait=True)
+    
+    def __del__(self):
+        """Cleanup the thread pool executor as fallback."""
+        try:
+            if hasattr(self, 'executor'):
+                self.executor.shutdown(wait=False)
+        except Exception:
+            pass  # Ignore errors during cleanup
 
     async def decipher_from_keywordtool_io(self, keyword: str, country_code: Optional[str] = None, currency: Optional[str] = None) -> Dict:
         """Reads the runes from the KeywordTool.io API."""
@@ -33,121 +58,57 @@ class KeywordRuneKeeper:
             "apikey": self.keywordtool_api_key,
             "keyword": keyword,
             "metrics": "true",
-            "metrics_location": country_code if country_code else "2840", # Default to US
+            "metrics_location": country_code if country_code else "2840",
             "metrics_language": "en",
             "metrics_network": "google",
             "metrics_currency": currency if currency else "USD",
             "output": "json"
         }
         
-        try:
-            async with aiohttp.ClientSession() as session:
-                async with session.get(base_url, params=params) as response:
+        cache_key = generate_cache_key("keywordtool", **params)
+        cached_data = seer_cache.get(cache_key)
+        if cached_data:
+            return cached_data
+
+        async with aiohttp.ClientSession() as session:
+            try:
+                async with session.get(base_url, params=params, timeout=aiohttp.ClientTimeout(total=30)) as response:
                     response.raise_for_status()
                     data = await response.json()
-                    # We only care about the 'results' part of the prophecy
-                    return data.get("results", {})
-        except aiohttp.ClientError as e:
-            logger.error(f"The KeywordTool.io runes were unreadable: {e}")
-            return {"error": str(e)}
-        except Exception as e:
-            logger.error(f"An unexpected disturbance occurred while reading the KeywordTool.io runes: {e}")
-            return {"error": str(e)}
+                    seer_cache.set(cache_key, data, ttl_seconds=604800) # Cache for 7 days
+                    return data
+            except aiohttp.ClientError as e:
+                logger.error(f"An error occurred while communing with KeywordTool.io: {e}")
+                return {}
 
-    async def divine_from_google_trends(self, keyword: str, country_code: Optional[str] = None) -> Dict:
-        """Divines the future of a keyword using the Google Trends API."""
+    async def decipher_from_google_trends(self, keyword: str, country_code: str = 'US') -> Dict:
+        """Reads the runes from Google Trends."""
+        cache_key = generate_cache_key("google_trends", keyword=keyword, country_code=country_code)
+        cached_data = seer_cache.get(cache_key)
+        if cached_data:
+            return cached_data
+
         loop = asyncio.get_running_loop()
+        pytrends = TrendReq(hl='en-US', tz=360)
         
-        def get_trends():
-            # Pytrends is synchronous, so we run it in a thread pool
-            pytrends = TrendReq(hl='en-US', tz=360)
-            geo = country_code.upper() if country_code else ''
-            
-            try:
-                pytrends.build_payload([keyword], cat=0, timeframe='today 3-m', geo=geo, gprop='')
-                
-                interest_over_time_df = pytrends.interest_over_time()
-                related_queries = pytrends.related_queries()
-                
-                # Convert DataFrames to JSON-serializable dictionaries
-                interest_data = interest_over_time_df.to_dict('index') if not interest_over_time_df.empty else {}
-                
-                rising_queries = {}
-                if related_queries.get(keyword, {}).get('rising') is not None:
-                    rising_df = related_queries[keyword]['rising']
-                    rising_queries = rising_df.to_dict('records')
-
-                return {
-                    "interest_over_time": interest_data,
-                    "rising": [q['query'] for q in rising_queries[:5]] # Top 5 rising queries
-                }
-            except Exception as e:
-                # This can happen if there's not enough data for the trend
-                logger.warning(f"Google Trends could not divine a fate for '{keyword}': {e}")
-                return {"error": f"Not enough trend data for '{keyword}'.", "details": str(e)}
-
         try:
-            return await loop.run_in_executor(self.executor, get_trends)
+            # Run blocking I/O in a separate thread
+            await loop.run_in_executor(
+                self.executor, 
+                lambda: pytrends.build_payload([keyword], cat=0, timeframe='today 12-m', geo=country_code, gprop='')
+            )
+            
+            related_queries = await loop.run_in_executor(self.executor, pytrends.related_queries)
+            interest_over_time = await loop.run_in_executor(self.executor, pytrends.interest_over_time)
+            
+            # Convert DataFrame to dict for JSON serialization
+            result = {
+                'related_queries': related_queries,
+                'interest_over_time': interest_over_time.to_dict() if not interest_over_time.empty else {}
+            }
+            
+            seer_cache.set(cache_key, result, ttl_seconds=86400) # Cache for 24 hours
+            return result
         except Exception as e:
-            logger.error(f"A critical error occurred in the Google Trends divination rite: {e}")
-            return {"error": "Google Trends divination failed.", "details": str(e)}
-
-    async def get_full_keyword_runes(self, keyword: str, country_code: Optional[str] = None, currency: Optional[str] = None) -> Dict:
-        """
-        Gathers all keyword runes from all available sources.
-        This is the primary public method and is cached for 6 hours.
-        """
-        # ### ENHANCEMENT: Implement caching for this expensive operation.
-        cache_key = generate_cache_key("get_full_keyword_runes", keyword=keyword, country=country_code, currency=currency)
-        cached_results = seer_cache.get(cache_key)
-        if cached_results is not None:
-            return cached_results
-
-        logger.info(f"Reading the full set of keyword runes for '{keyword}'...")
-        
-        tasks = {
-            "google_trends": self.divine_from_google_trends(keyword, country_code),
-            "keywordtool_io": self.decipher_from_keywordtool_io(keyword, country_code, currency)
-        }
-        
-        results = await asyncio.gather(*tasks.values())
-        
-        final_results = {key: res for key, res in zip(tasks.keys(), results)}
-
-        # ### ENHANCEMENT: Set the result in the cache with a medium TTL (6 hours = 21600 seconds).
-        seer_cache.set(cache_key, final_results, ttl_seconds=21600)
-
-        return final_results
-
-# Standalone execution for testing
-async def main():
-    """A standalone ritual to test the Rune Keeper's powers."""
-    import time
-    from dotenv import load_dotenv
-    load_dotenv()
-
-    keeper = KeywordRuneKeeper()
-    keyword_to_test = "ai agent"
-
-    print(f"\n--- Testing Keyword Rune Keeper for '{keyword_to_test}' ---")
-    
-    print("\n--- First Call (should be slow, requires API calls) ---")
-    start_time = time.time()
-    runes_1 = await keeper.get_full_keyword_runes(keyword_to_test, country_code="US")
-    duration_1 = time.time() - start_time
-    print(json.dumps(runes_1, indent=2))
-    print(f"First call duration: {duration_1:.2f} seconds.")
-
-    print("\n--- Second Call (should be instant from cache) ---")
-    start_time_2 = time.time()
-    runes_2 = await keeper.get_full_keyword_runes(keyword_to_test, country_code="US")
-    duration_2 = time.time() - start_time_2
-    print(f"Second call duration: {duration_2:.4f} seconds.")
-
-    if duration_2 < 0.1 and runes_1 == runes_2:
-        print("\n[SUCCESS] Caching is working as expected!")
-    else:
-        print("\n[FAILURE] Caching is not working correctly.")
-
-if __name__ == "__main__":
-    asyncio.run(main())
+            logger.error(f"An error occurred while communing with Google Trends: {e}")
+            return {}

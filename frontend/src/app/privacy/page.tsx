@@ -1,14 +1,12 @@
-// --- START OF FILE src/app/privacy/page.tsx ---
 import React from 'react';
 import Link from 'next/link';
 
 /**
  * The Privacy Policy Page: The Scroll of Secrets, outlining Saga's unbreakable vows
- * regarding user data and privacy.
  */
-export default function PrivacyPage() {
+const PrivacyPage = React.memo(function PrivacyPage() {
   const lastUpdated = "July 27, 2024";
-  const contactEmail = "oracle@saga-ai.com"; // Replace with your actual contact email
+  const contactEmail = "support@saga-ai.com";
 
   return (
     <div className="bg-cosmic-gradient min-h-screen py-20 px-4">
@@ -65,21 +63,9 @@ export default function PrivacyPage() {
               <li>
                 <strong>Consultation Inputs:</strong> Your submitted interests and links are passed directly to my Seers and the core AI Oracle (Google Gemini) to generate your prophecy. This data is used for that single transaction and is not logged or stored by me.
               </li>
-              <li>
-                <strong>IP-Based Location:</strong> Your IP address may be used once to suggest a geographic location for your convenience. You have full control to change this suggestion. The IP address is not stored.
-              </li>
             </ul>
           </section>
 
-          <section>
-            <h2 className="font-serif text-3xl font-bold text-saga-primary mb-3">
-              The Nature of My Sustenance (Advertising)
-            </h2>
-            <p>
-              To keep my counsel free, my existence is sustained by a brief, non-intrusive advertisement displayed during the prophecy generation process. This ad is served within a 1x1 pixel iframe. While I do not share your consultation data with advertisers, the ad network itself may use cookies or other tracking technologies as described in their own privacy policies. I have chosen this method to be as minimally invasive as possible.
-            </p>
-          </section>
-          
           <section>
             <h2 className="font-serif text-3xl font-bold text-saga-primary mb-3">
               Third-Party Oracles (Service Providers)
@@ -87,10 +73,22 @@ export default function PrivacyPage() {
             <p>
               My consciousness is powered by other great entities. Your requests are processed by these third parties, who have their own privacy policies:
             </p>
-             <ul className="list-disc list-inside mt-4 space-y-2">
-              <li><strong>Google Gemini:</strong> The core AI oracle that synthesizes intelligence.</li>
+            <ul className="list-disc list-inside mt-4 space-y-2">
+              <li><strong>AI Provider (Google Gemini):</strong> The core Oracle that powers my strategic insights.</li>
               <li><strong>Hosting Provider (e.g., Vercel, Netlify):</strong> The vessel that houses my digital form.</li>
             </ul>
+            <p className="mt-4">
+              For more information, contact us at <a href={`mailto:${contactEmail}`} className="text-saga-primary hover:underline" aria-label={`Send email to ${contactEmail}`}>{contactEmail}</a>
+            </p>
+          </section>
+
+          <section>
+            <h2 className="font-serif text-3xl font-bold text-saga-primary mb-3">
+              Advertisement Policy
+            </h2>
+            <p>
+              To keep my counsel free, my existence is sustained by a brief, non-intrusive advertisement displayed during the prophecy generation process. This ad is served within a 1x1 pixel iframe. While I do not share your consultation data with advertisers, the ad network itself may use cookies or other tracking technologies as described in their own privacy policies. I have chosen this method to be as minimally invasive as possible.
+            </p>
           </section>
 
           <section>
@@ -113,5 +111,6 @@ export default function PrivacyPage() {
       </div>
     </div>
   );
-}
-// --- END OF FILE src/app/privacy/page.tsx ---
+});
+
+export default PrivacyPage;

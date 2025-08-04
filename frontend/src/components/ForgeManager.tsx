@@ -1,6 +1,4 @@
-'use client';
-
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo, useCallback } from 'react';
 import { useMarketingStore } from '@/store/marketingStore';
 import { AnimatePresence } from 'framer-motion';
 import RitualScreen from './RitualScreen';
@@ -19,13 +17,23 @@ import ScrollUnfurled from './ScrollUnfurled';
  */
 export default function ForgeManager() {
   const { 
-    status, 
-    invokeForge, 
+    status,
+    invokeForge,
     unveiledPrompt,
-    unfurledScroll, // CORRECTED: Was 'unfurledContent' which does not exist in the store
+    unfurledScroll,
     returnToScroll,
     ritualPromise
   } = useMarketingStore();
+
+  const handleRitualComplete = useCallback(() => {
+    console.log("ForgeManager acknowledges ritual completion.");
+  }, []);
+
+  const platformDetails = useMemo(() => 
+    unveiledPrompt?.type === 'Image' 
+      ? { name: 'Midjourney', url: 'https://www.midjourney.com/', instructions: 'Copy the prompt below and paste it into the Midjourney Discord bot.' }
+      : { name: 'RunwayML', url: 'https://runwayml.com/', instructions: 'Copy the prompt below and use it in a text-to-video generator.' }, 
+    [unveiledPrompt?.type]);
 
   useEffect(() => {
     if (status === 'idle') {
@@ -33,32 +41,22 @@ export default function ForgeManager() {
     }
   }, [status, invokeForge]);
 
-  const handleRitualComplete = () => {
-    console.log("ForgeManager acknowledges ritual completion.");
-  };
-
   const renderCurrentStage = () => {
     switch (status) {
       case 'awaiting_anvil':
         return <AnvilForm />;
-      
       case 'angles_revealed':
         return <HallOfAngles />;
-
       case 'awaiting_platform_html':
         return <PlatformChamber />;
-
       case 'awaiting_scribe':
         return <ScribesChamber />;
-
       case 'awaiting_platform_text':
         return <TextPlatformChamber />;
-
       case 'asset_revealed':
         return <FinalScroll />;
         
       case 'scroll_unfurled':
-        // CORRECTED: Check for 'unfurledScroll'
         if (!unfurledScroll) return <div className="text-center p-8">Error: The scroll content was lost.</div>;
         return (
             <ScrollUnfurled 
@@ -70,9 +68,6 @@ export default function ForgeManager() {
 
       case 'prompt_unveiled':
         if (!unveiledPrompt) return <div className="text-center p-8">Error: The prompt was lost in the ether.</div>;
-        const platformDetails = unveiledPrompt.type === 'Image' 
-          ? { name: 'Midjourney', url: 'https://www.midjourney.com/', instructions: 'Copy the prompt below and paste it into the Midjourney Discord bot.' }
-          : { name: 'RunwayML', url: 'https://runwayml.com/', instructions: 'Copy the prompt below and use it in a text-to-video generator.' };
         return (
           <PromptUnveiled
             promptType={unveiledPrompt.type}
@@ -87,7 +82,6 @@ export default function ForgeManager() {
 
       case 'forging_angles':
       case 'forging_asset':
-        // CORRECTED: Removed non-existent statuses 'unfurling_scroll' and 'forging_prompt'
         return (
           <RitualScreen
             key={`forge-ritual-${status}`}

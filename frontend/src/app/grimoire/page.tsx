@@ -1,14 +1,26 @@
-// --- START OF FILE src/app/grimoire/page.tsx ---
-import React from 'react';
 import Link from 'next/link';
-import { getAllScrolls, GrimoirePage } from '@/services/grimoireApi';
+import { getAllScrolls } from '@/services/grimoireApi';
 
 /**
- * The Grimoire Library Page: Displays all published scrolls of wisdom.
  * This is a Server Component, so it fetches data directly on the server.
  */
-export default async function GrimoireLibraryPage() {
-  const scrolls = await getAllScrolls();
+export default async function GrimoirePage() {
+  let scrolls;
+  try {
+    scrolls = await getAllScrolls();
+  } catch (error) {
+    console.error('Failed to fetch scrolls:', error);
+    return (
+      <div className="bg-cosmic-gradient min-h-screen py-12 md:py-20 px-4">
+        <div className="max-w-4xl mx-auto text-center text-saga-text-light">
+          <h1 className="font-serif text-4xl md:text-5xl font-bold text-saga-primary mb-8">
+            The Saga Grimoire
+          </h1>
+          <p className="text-saga-text-dark">Failed to load grimoire content.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-cosmic-gradient min-h-screen py-12 md:py-20 px-4">
@@ -16,7 +28,7 @@ export default async function GrimoireLibraryPage() {
         
         {/* Page Header */}
         <header className="text-center mb-12">
-          <h1 className="font-serif text-5xl md:text-6xl font-bold text-saga-secondary">
+          <h1 className="font-serif text-4xl md:text-5xl font-bold text-saga-primary">
             The Saga Grimoire
           </h1>
           <p className="mt-4 text-xl text-saga-text-dark">
@@ -25,12 +37,12 @@ export default async function GrimoireLibraryPage() {
         </header>
 
         {/* Grid of Grimoire Page Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid md:grid-cols-2 gap-8">
           {scrolls.length > 0 ? (
             scrolls.map((scroll) => (
               <Link href={`/grimoire/${scroll.slug}`} key={scroll.id}>
                 <div className="bg-saga-surface p-6 rounded-lg border border-white/10 shadow-lg h-full
-                                hover:border-saga-primary hover:scale-105 transition-all duration-300">
+                            hover:border-saga-primary transition-all duration-300 ease-in-out transform hover:-translate-y-1">
                   <h2 className="font-serif text-2xl font-bold text-saga-primary mb-3">
                     {scroll.title}
                   </h2>
@@ -53,7 +65,7 @@ export default async function GrimoireLibraryPage() {
         
         {/* Navigation Link to return to the Gateway */}
         <div className="text-center mt-16">
-          <Link href="/" className="font-serif text-xl text-saga-text-dark hover:text-saga-primary transition-colors">
+          <Link href="/" className="font-serif text-xl text-saga-primary hover:text-saga-secondary transition-colors">
             ← Return to the Gateway
           </Link>
         </div>
@@ -61,4 +73,3 @@ export default async function GrimoireLibraryPage() {
     </div>
   );
 }
-// --- END OF FILE src/app/grimoire/page.tsx ---

@@ -13,11 +13,9 @@ import SagaButton from './SagaButton';
  */
 export default function SparkForm() {
   const { tacticalInterest, generateSparks, status } = useContentStore();
-  const isLoading = status === 'weaving_sparks';
-
   const { sessionId, isLoading: isSessionLoading } = useSession();
-
   const [topic, setTopic] = useState('');
+  const isLoading = status === 'weaving_sparks';
 
   useEffect(() => {
     if (tacticalInterest) {
@@ -26,7 +24,7 @@ export default function SparkForm() {
   }, [tacticalInterest]);
 
   const handleSubmit = () => {
-    if (!topic) {
+    if (!topic.trim()) {
       alert("The Weaver requires a topic to find the threads of inspiration.");
       return;
     }
@@ -34,7 +32,7 @@ export default function SparkForm() {
       alert("Session is not yet ready. Please wait a moment.");
       return;
     }
-    generateSparks(sessionId);
+    generateSparks(sessionId, topic);
   };
 
   return (
@@ -54,8 +52,7 @@ export default function SparkForm() {
         </header>
 
         <form 
-          onSubmit={(e: React.FormEvent<HTMLFormElement>) => { e.preventDefault(); handleSubmit(); }} 
-          className="space-y-8"
+          onSubmit={(e: React.FormEvent<HTMLFormElement>) => { e.preventDefault(); handleSubmit(); }}
         >
           <InputRune
             id="topic"
@@ -68,7 +65,7 @@ export default function SparkForm() {
 
           <div className="pt-4 text-center">
             <SagaButton 
-              onClick={handleSubmit} 
+              type="submit"
               className="py-3 px-8 text-lg"
               disabled={isLoading || isSessionLoading}
             >

@@ -1,12 +1,10 @@
-// --- START OF REFACTORED FILE frontend/src/components/LoomScribesChamber.tsx ---
 'use client';
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { useContentStore } from '@/store/contentStore';;
-import { useSession } from '@/hooks/useSession'; // <-- 1. IMPORT HOOK
+import { useContentStore } from '@/store/contentStore';
+import { useSession } from '@/hooks/useSession';
 
-// SAGA UI: Defining the data for our length selection cards.
 const lengthOptions = [
   {
     id: 'Short',
@@ -17,44 +15,36 @@ const lengthOptions = [
   {
     id: 'Medium',
     title: "Medium & Detailed",
-    description: "Perfect for email bodies, product descriptions, and informative posts.",
+    description: "Great for detailed posts, moderate-length articles, and informative content.",
     icon: "📄"
   },
   {
     id: 'Long/Thread',
     title: "Long / Thread",
-    description: "Best for platforms like X (Twitter) threads or detailed LinkedIn articles.",
+    description: "Perfect for comprehensive articles, detailed guides, and threaded content.",
     icon: "📜"
   }
 ];
 
-/**
- * LoomScribesChamber: A component that allows the user to select the desired length
- * specifically for the Content Saga workflow.
- */
-export default function LoomScribesChamber() {
+const LoomScribesChamber = React.memo(function LoomScribesChamber() {
   const chooseLength = useContentStore((state) => state.chooseLength);
   const chosenRealm = useContentStore((state) => state.chosenRealm);
-  
-  // -- 2. USE SESSION HOOK ---
   const { sessionId, isLoading: isSessionLoading } = useSession();
 
   const handleLengthSelection = (lengthId: string) => {
     if (isSessionLoading || !sessionId) {
-        alert("Session is not yet ready. Please wait a moment.");
-        return;
+      alert("Session is not yet ready. Please wait a moment.");
+      return;
     }
-    // --- 3. PASS SESSION ID TO STORE ACTION ---
     chooseLength(lengthId, sessionId);
   };
 
   return (
     <motion.div
-      key="loom-scribes-chamber" // Unique key for animation
+      key="loom-scribes-chamber"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.5 }}
     >
       <header className="text-center mb-12">
         <h2 className="font-serif text-4xl md:text-5xl font-bold text-white">
@@ -76,21 +66,23 @@ export default function LoomScribesChamber() {
             <button
               onClick={() => handleLengthSelection(option.id)}
               disabled={isSessionLoading}
-              className="w-full h-full bg-saga-surface p-6 rounded-lg border border-white/10 shadow-lg text-left
-                         hover:border-saga-primary hover:scale-105 transition-all duration-300 group disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full h-full bg-saga-surface p-6 rounded-lg border border-white/10 shadow-lg text-left hover:border-saga-primary hover:scale-105 transition-all duration-300 group disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <div className="text-4xl mb-4">{option.icon}</div>
               <h3 className="font-serif text-2xl font-bold text-saga-primary mb-2 group-hover:text-saga-secondary transition-colors">
                 {option.title}
               </h3>
               <p className="text-saga-text-dark leading-relaxed">
                 {option.description}
               </p>
+              <span className="font-mono text-sm bg-saga-bg px-2 py-1 rounded-md text-saga-primary">
+                Suggested Format: {option.id}
+              </span>
             </button>
           </motion.div>
         ))}
       </div>
     </motion.div>
   );
-}
-// --- END OF REFACTORED FILE frontend/src/components/LoomScribesChamber.tsx ---
+});
+
+export default LoomScribesChamber;

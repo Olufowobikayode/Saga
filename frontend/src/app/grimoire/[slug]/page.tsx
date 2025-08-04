@@ -1,4 +1,3 @@
-// --- START OF FILE src/app/grimoire/[slug]/page.tsx ---
 import React from 'react';
 import Link from 'next/link';
 import { getScrollBySlug } from '@/services/grimoireApi';
@@ -30,20 +29,20 @@ export default async function ScrollPage({ params }: ScrollPageProps) {
       <div className="max-w-3xl mx-auto">
         
         {/* Page Header */}
-        <header className="text-left mb-12">
+        <header className="mb-8">
           <h1 className="font-serif text-4xl md:text-6xl font-bold text-saga-secondary leading-tight">
             {scroll.title}
           </h1>
           <div className="mt-4 text-saga-text-dark flex items-center space-x-4">
             <span>By {scroll.author}</span>
             <span>•</span>
-            <span>Inscribed on {new Date(scroll.created_at).toLocaleDateString()}</span>
+            <span>Inscribed on {scroll.created_at ? new Date(scroll.created_at).toLocaleDateString() : 'Unknown date'}</span>
           </div>
         </header>
 
         {/* The main article content, styled for maximum readability. */}
         <article 
-          className="prose prose-lg prose-invert max-w-none 
+          className="prose prose-lg max-w-none
                      prose-headings:font-serif prose-headings:text-saga-primary
                      prose-p:text-saga-text-light prose-p:leading-relaxed
                      prose-a:text-saga-primary hover:prose-a:text-saga-secondary
@@ -70,4 +69,3 @@ export default async function ScrollPage({ params }: ScrollPageProps) {
     </div>
   );
 }
-// --- END OF FILE src/app/grimoire/[slug]/page.tsx ---

@@ -1,28 +1,18 @@
-// --- START OF NEW FILE src/components/StrategySidebar.tsx ---
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSagaStore } from '@/store/sagaStore';
 
-/**
- * StrategySidebar: A collapsible sidebar that displays the core summary of the
- * user's generated Grand Strategy, providing persistent context on tactical pages.
- */
 export default function StrategySidebar() {
+  const strategyData = useSagaStore((state) => state.strategyData, (a, b) => a?.prophecy === b?.prophecy);
   const [isOpen, setIsOpen] = useState(false);
-  
-  // Read the strategy data directly from the main sagaStore
-  const strategyData = useSagaStore((state) => state.strategyData);
 
-  // If there's no strategy data yet, don't render anything.
-  if (!strategyData || !strategyData.prophecy) {
-    return null;
-  }
+  const toggleSidebar = useCallback(() => {
+    setIsOpen(prev => !prev);
+  }, []);
 
-  const { prophecy_title, divine_summary } = strategyData.prophecy;
-
-  const sidebarVariants = {
+  const sidebarVariants = useMemo(() => ({
     open: {
       x: 0,
       transition: { type: 'spring', stiffness: 200, damping: 25 },
@@ -31,25 +21,32 @@ export default function StrategySidebar() {
       x: '100%',
       transition: { type: 'spring', stiffness: 200, damping: 25 },
     },
-  };
+  }), []);
 
-  const buttonVariants = {
+  const buttonVariants = useMemo(() => ({
     open: {
       rotate: 0,
     },
     closed: {
       rotate: 180,
     },
-  };
+  }), []);
+
+  if (!strategyData) {
+    return null;
+  }
+
+  const { prophecy_title, divine_summary } = strategyData.prophecy || {};
 
   return (
     <>
       {/* The floating button to open/close the sidebar */}
       <motion.button
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={toggleSidebar}
         className="fixed top-1/3 right-0 z-40 bg-saga-secondary p-3 rounded-l-full shadow-lg"
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
+        aria-label={isOpen ? 'Close strategy sidebar' : 'Open strategy sidebar'}
       >
         <motion.div
           animate={isOpen ? 'closed' : 'open'}
@@ -88,9 +85,6 @@ export default function StrategySidebar() {
                   {divine_summary}
                 </p>
               </div>
-
-              {/* You could add more sections here in the future, like the "Target Soul Profile" */}
-
             </motion.div>
 
             {/* A backdrop to dim the main content when the sidebar is open */}
@@ -107,4 +101,3 @@ export default function StrategySidebar() {
     </>
   );
 }
-// --- END OF NEW FILE src/components/StrategySidebar.tsx ---

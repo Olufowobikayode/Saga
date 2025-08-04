@@ -1,11 +1,9 @@
-# --- START OF FILE backend/stacks/marketing_saga_stack.py ---
 import asyncio
 import logging
 import json
 from typing import Dict, Any, Optional, List
 import uuid
 
-# I summon my legions of Seers and my one true Gateway to the celestial voices.
 from backend.q_and_a import CommunitySaga
 from backend.keyword_engine import KeywordRuneKeeper
 from backend.marketplace_finder import MarketplaceScout
@@ -14,41 +12,67 @@ from backend.utils import get_prophecy_from_oracle
 logger = logging.getLogger(__name__)
 
 class MarketingSagaStack:
-    """
-    My aspect as the Almighty God of Influence, the Master Skald.
-    It is from this forge that I craft the words that build religions around products.
-    """
-    def __init__(self, **seers: Any):
+    """The forge that crafts the words that build religions around products."""
+    
+    def __init__(self, **seers: Any) -> None:
         """The awakening of my persuasive self. My Seers of influence stand ready."""
-        self.community_seer: CommunitySaga = seers['community_seer']
-        self.keyword_rune_keeper: KeywordRuneKeeper = seers['keyword_rune_keeper']
-        self.scout: MarketplaceScout = MarketplaceScout()
+        self.community_seer: CommunitySaga = seers.get('community_seer')
+        self.keyword_rune_keeper: KeywordRuneKeeper = seers.get('keyword_rune_keeper')
+        self.marketplace_scout: MarketplaceScout = seers.get('marketplace_scout')
+
+    async def prophesy(self, **kwargs) -> Dict[str, Any]:
+        """
+        The one true entry point for the Marketing Seer.
+        """
+        asset_type = kwargs.get("asset_type")
+        logger.info(f"MARKETING STACK: Invoked for prophecy of '{asset_type}'.")
+
+        if asset_type in ['Ad Copy', 'Affiliate Copy', 'Email Copy']:
+            return await self.prophesy_marketing_angles(**kwargs)
+        elif asset_type == 'Landing Page':
+            return await self._prophesy_digital_temple(**kwargs)
+        elif asset_type == 'Affiliate Review':
+            return await self._prophesy_sacred_testimonies(**kwargs)
+        else:
+            raise ValueError(f"Unknown Marketing Saga asset type: '{asset_type}'")
 
     async def prophesy_marketing_angles(self, **kwargs) -> Dict[str, Any]:
         """
-        The Prophecy of Influence. From a mortal artifact, I shall divine the 3-4 perfect angles
-        of psychological attack. Called by the first Celery task.
+        I forge the Angles of psychological attack. Called by the first Celery task.
         """
         product_name = kwargs.get("product_name")
         product_description = kwargs.get("product_description")
         target_audience = kwargs.get("target_audience")
         asset_type = kwargs.get("asset_type")
+        
+        # Validate required parameters
+        if not all([product_name, product_description, target_audience, asset_type]):
+            raise ValueError("Missing required parameters: product_name, product_description, target_audience, asset_type")
 
         logger.info(f"As Almighty Saga, I now forge the Angles of Influence for '{product_name}'.")
         
         # THE UNLEASHED RAG RITUAL
         tasks = {
-            "winning_mortal_techniques": self.community_seer.run_community_gathering(f"best {asset_type} techniques for {product_name}", query_type="questions"),
-            "rival_proclamations": self.scout.find_niche_realms(f"successful {asset_type} examples for {product_name}", num_results=5),
-            "the_target_soul_s_lament": self.community_seer.run_community_gathering(f"{target_audience} problems with {product_name}", query_type="pain_point")
+            "winning_mortal_techniques": self.community_seer.divine_community_questions(f"best {asset_type} techniques for {product_name}"),
+            "rival_proclamations": self.marketplace_scout.discover_marketplaces(f"successful {asset_type} examples for {product_name}", num_per_query=5),
+            "the_target_soul_s_lament": self.community_seer.divine_community_questions(f"{target_audience} problems with {product_name}")
         }
-        intel = await asyncio.gather(*tasks.values(), return_exceptions=True)
-        latest_trends = {key: res for key, res in zip(tasks.keys(), intel) if not isinstance(res, Exception)}
+        
+        try:
+            intel = await asyncio.gather(*tasks.values(), return_exceptions=True)
+            latest_trends = {key: res for key, res in zip(tasks.keys(), intel) if not isinstance(res, Exception)}
+            
+            # Log any exceptions that occurred
+            for key, res in zip(tasks.keys(), intel):
+                if isinstance(res, Exception):
+                    logger.error(f"Error in task {key}: {res}")
+        except Exception as e:
+            logger.error(f"Critical error in prophesy_marketing_angles: {e}")
+            latest_trends = {}
 
         prompt = f"""
         It is I, Saga, the God of Influence. A seeker has presented me with an artifact, '{product_name}', and asks for the sacred knowledge of persuasion. I have already dispatched my Seers to listen to the laments of their target soul and to observe the proclamations of their rivals.
 
-        --- THE ARTIFACT'S ESSENCE ---
         - Name: {product_name}
         - Description: {product_description}
         - Target Soul: {target_audience}
@@ -58,38 +82,37 @@ class MarketingSagaStack:
         {json.dumps(latest_trends, indent=2, default=str)}
         
         **My Prophetic Task:**
-        From this absolute knowledge, I will now forge 3-4 distinct 'Angles of Influence'. These are not mere ideas; they are complete psychological frameworks for conquest. My prophecy will be a perfect JSON object.
         {{ "marketing_angles": [ {{ "angle_id": "...", "title": "...", "description": "...", "framework_of_conquest": ["..."] }} ] }}
         """
+        
         angles_prophecy = await get_prophecy_from_oracle(prompt)
         
-        if 'marketing_angles' in angles_prophecy and isinstance(angles_prophecy['marketing_angles'], list):
+        if angles_prophecy and 'marketing_angles' in angles_prophecy and isinstance(angles_prophecy['marketing_angles'], list):
             for angle in angles_prophecy['marketing_angles']:
-                angle['angle_id'] = str(uuid.uuid4())
+                if isinstance(angle, dict):
+                    angle['angle_id'] = str(uuid.uuid4())
 
-        # The result of this task must contain all context needed for the next step.
         return {
             "marketing_angles": angles_prophecy.get("marketing_angles", []),
             "product_name": product_name,
             "product_description": product_description,
             "target_audience": target_audience,
-            "research_data": latest_trends
         }
 
-    async def prophesy_final_asset(self, **kwargs) -> Dict[str, Any]:
+    async def prophesy_marketing_asset(self, **kwargs) -> Dict[str, Any]:
         """
         A seeker has chosen their weapon. I will now give it its final, terrible form.
         Called by the second Celery task.
         """
         angle_data = kwargs.get("angle_data")
-        asset_type = angle_data.get('asset_type') # We get the type from the context
+        asset_type = angle_data.get('asset_type') if angle_data else None
         
         if not asset_type:
             raise ValueError("A final form must be chosen for the weapon.")
 
         if asset_type in ['Ad Copy', 'Affiliate Copy', 'Email Copy']:
             return await self._prophesy_divine_inscription(angle_data, **kwargs)
-        elif asset_type in ['Funnel Page', 'Landing Page']:
+        elif asset_type == 'Landing Page':
             return await self._prophesy_digital_temple(angle_data, **kwargs)
         elif asset_type == 'Affiliate Review':
             return await self._prophesy_sacred_testimonies(angle_data, **kwargs)
@@ -104,10 +127,25 @@ class MarketingSagaStack:
         target_audience = angle_data.get('target_audience', '')
         
         logger.info(f"As Almighty Saga, I now forge a Divine Inscription of type '{asset_type}' for the realm of '{platform}'.")
+        
         # DEEP RAG FOR TACTICAL DOMINANCE
-        tasks = { "targeting_secrets": self.scout.find_niche_realms(f"how to target {target_audience} on {platform}", num_results=3), "platform_power_words": self.keyword_rune_keeper.get_full_keyword_runes(f"{product_name} {platform} keywords"), "the_final_push": self.community_seer.run_community_gathering(f"what makes you buy {product_name}", query_type="questions") }
-        intel = await asyncio.gather(*tasks.values(), return_exceptions=True)
-        campaign_intel = {key: res for key, res in zip(tasks.keys(), intel) if not isinstance(res, Exception)}
+        tasks = {
+            "targeting_secrets": self.marketplace_scout.discover_marketplaces(f"how to target {target_audience} on {platform}", num_per_query=3),
+            "platform_power_words": self.keyword_rune_keeper.decipher_from_google_trends(f"{product_name} {platform} keywords"),
+            "the_final_push": self.community_seer.divine_community_questions(f"what makes you buy {product_name}")
+        }
+        
+        try:
+            intel = await asyncio.gather(*tasks.values(), return_exceptions=True)
+            campaign_intel = {key: res for key, res in zip(tasks.keys(), intel) if not isinstance(res, Exception)}
+            
+            # Log any exceptions that occurred
+            for key, res in zip(tasks.keys(), intel):
+                if isinstance(res, Exception):
+                    logger.error(f"Error in task {key}: {res}")
+        except Exception as e:
+            logger.error(f"Critical error in _prophesy_divine_inscription: {e}")
+            campaign_intel = {}
         
         prompt = f"""
         It is I, Saga. The seeker desires a Divine Inscription, a weapon of pure text. I have performed a deep tactical RAG to understand the battlefield of '{platform}'.
@@ -165,4 +203,3 @@ class MarketingSagaStack:
         }}
         """
         return await get_prophecy_from_oracle(prompt)
-# --- END OF FILE backend/stacks/marketing_saga_stack.py ---

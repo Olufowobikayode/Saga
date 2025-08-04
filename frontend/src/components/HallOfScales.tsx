@@ -1,11 +1,9 @@
-// --- START OF FILE src/components/HallOfScales.tsx ---
 'use client';
 
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useCommerceStore, ArbitrageMode } from '@/store/commerceStore';
 
-// SAGA UI: Defining the data for the four arbitrage mode cards.
 const arbitrageOptions = [
   {
     id: 'Saga_Buys_Saga_Sells',
@@ -14,16 +12,16 @@ const arbitrageOptions = [
     icon: "🌌"
   },
   {
-    id: 'Saga_Buys_User_Sells',
-    title: "Divine the Source",
-    description: "You know where to sell an item. Command Saga to find the most profitable realm from which to source it.",
-    icon: "🔍"
-  },
-  {
     id: 'User_Buys_Saga_Sells',
     title: "Divine the Market",
-    description: "You have a source for an item. Command Saga to find the highest-value realm in which to sell it.",
+    description: "You know where to source an item. Command Saga to find the most profitable realm in which to sell it.",
     icon: "📈"
+  },
+  {
+    id: 'Saga_Buys_User_Sells',
+    title: "Divine the Source",
+    description: "You know where to sell an item. Command Saga to find the most cost-effective realm from which to source it.",
+    icon: "🔍"
   },
   {
     id: 'User_Buys_User_Sells',
@@ -33,13 +31,9 @@ const arbitrageOptions = [
   }
 ];
 
-/**
- * HallOfScales: Displays the four arbitrage modes for the user to choose from.
- */
 export default function HallOfScales() {
-  // SAGA LOGIC: Get the 'chooseArbitrageMode' rite from the store.
-  const chooseArbitrageMode = useCommerceStore((state) => state.chooseArbitrageMode);
-
+  const { chooseArbitrageMode } = useCommerceStore();
+  
   return (
     <motion.div
       key="hall-of-scales"
@@ -47,13 +41,14 @@ export default function HallOfScales() {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.5 }}
+      className="p-8"
     >
       <header className="text-center mb-12">
         <h2 className="font-serif text-4xl font-bold text-white">
-          The Hall of Scales
+          Hall of Scales
         </h2>
         <p className="mt-4 text-lg text-saga-text-dark">
-          Weigh the paths of commerce and choose your method of arbitrage.
+          Choose your path through the realms of commerce. Each mode offers different levels of divine guidance.
         </p>
       </header>
 
@@ -84,4 +79,3 @@ export default function HallOfScales() {
     </motion.div>
   );
 }
-// --- END OF FILE src/components/HallOfScales.tsx ---

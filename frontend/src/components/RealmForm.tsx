@@ -12,16 +12,15 @@ import SagaButton from './SagaButton';
  * user's geographic targeting choice.
  */
 export default function RealmForm() {
-  const submitRealmAndDivine = useSagaStore((state) => state.submitRealmAndDivine);
-  const status = useSagaStore((state) => state.status);
-  const isLoading = status === 'forging';
-
   const [country, setCountry] = useState('Global');
-  
   const { sessionId, isLoading: isSessionLoading } = useSession();
+  const isLoading = useSagaStore((state) => state.status === 'forging');
+  const submitRealm = useSagaStore((state) => state.submitRealm);
 
   useEffect(() => {
-    fetch('/api/v10/get-my-location')
+    const controller = new AbortController();
+    
+    fetch('/api/v10/get-my-location', { signal: controller.signal })
       .then(res => {
         if (res.ok) {
           return res.json();
@@ -31,13 +30,19 @@ export default function RealmForm() {
       .then(data => {
         const countryName = data.location?.split(', ')[1];
         if (countryName && countryName.trim().length > 0) {
-          setCountry(countryName);
+          setCountry(countryName.trim());
+        } else {
+          setCountry('Global');
         }
       })
       .catch(error => {
-        console.error("Could not fetch user country via backend:", error);
-        setCountry('Global');
+        if (error.name !== 'AbortError') {
+          console.error("Could not fetch user country via backend:", error);
+          setCountry('Global');
+        }
       });
+    
+    return () => controller.abort();
   }, []);
 
   const handleSubmit = () => {
@@ -51,7 +56,7 @@ export default function RealmForm() {
       return;
     }
     
-    submitRealmAndDivine(country, sessionId);
+    submitRealm(country, sessionId);
   };
 
   return (
@@ -85,7 +90,7 @@ export default function RealmForm() {
 
           <div className="pt-4 text-center">
             <SagaButton 
-              onClick={handleSubmit} 
+              type="submit"
               className="py-4 px-10 text-xl"
               disabled={isLoading || isSessionLoading}
             >

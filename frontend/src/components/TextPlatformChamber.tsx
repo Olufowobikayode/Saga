@@ -1,12 +1,13 @@
-// --- START OF REFACTORED FILE frontend/src/components/TextPlatformChamber.tsx ---
 'use client';
-
-import React from 'react';
+import React, { useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { useMarketingStore } from '@/store/marketingStore';
-import { useSession } from '@/hooks/useSession'; // <-- 1. IMPORT HOOK
+import { useSession } from '@/hooks/useSession';
 
-// SAGA UI: Defining the data for our text/ad platform selection cards.
+const ERROR_MESSAGES = {
+  SESSION_NOT_READY: "Session is not yet ready. Please wait a moment."
+};
+
 const platformOptions = [
   {
     id: 'Facebook',
@@ -23,7 +24,7 @@ const platformOptions = [
   {
     id: 'TikTok',
     title: "TikTok",
-    description: "Engage a younger demographic with trend-driven, short-form video content.",
+    description: "Engage younger audiences with creative short-form video content.",
     icon: "🎵"
   },
   {
@@ -34,15 +35,15 @@ const platformOptions = [
   },
   {
     id: 'X (Twitter)',
-    title: "X (formerly Twitter)",
+    title: "X (Twitter)",
     description: "For real-time conversation, news-jacking, and concise messaging.",
     icon: "🐦"
   },
   {
     id: 'Email',
-    title: "Email Newsletter",
+    title: "Email",
     description: "For direct, personal communication with your existing audience.",
-    icon: "✉️"
+    icon: "📧"
   }
 ];
 
@@ -54,17 +55,15 @@ export default function TextPlatformChamber() {
   const chosenAssetType = useMarketingStore((state) => state.chosenAssetType);
   const choosePlatform = useMarketingStore((state) => state.choosePlatform);
   
-  // -- 2. USE SESSION HOOK ---
   const { sessionId, isLoading: isSessionLoading } = useSession();
 
-  const handlePlatformSelection = (platformId: string) => {
+  const handlePlatformSelection = useCallback((platformId: string) => {
     if (isSessionLoading || !sessionId) {
-        alert("Session is not yet ready. Please wait a moment.");
+        alert(ERROR_MESSAGES.SESSION_NOT_READY);
         return;
     }
-    // --- 3. PASS SESSION ID TO STORE ACTION ---
     choosePlatform(platformId, sessionId);
-  };
+  }, [isSessionLoading, sessionId, choosePlatform]);
 
   return (
     <motion.div
@@ -98,7 +97,7 @@ export default function TextPlatformChamber() {
                          hover:border-saga-primary hover:scale-105 transition-all duration-300 group disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <div className="text-4xl mb-4">{option.icon}</div>
-              <h3 className="font-serif text-2xl font-bold text-saga-secondary mb-2">
+              <h3 className="font-serif text-2xl font-bold text-saga-primary mb-2">
                 {option.title}
               </h3>
               <p className="text-saga-text-dark leading-relaxed">
@@ -111,4 +110,3 @@ export default function TextPlatformChamber() {
     </motion.div>
   );
 }
-// --- END OF REFACTORED FILE frontend/src/components/TextPlatformChamber.tsx ---

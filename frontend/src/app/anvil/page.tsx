@@ -1,13 +1,12 @@
-// --- START OF REFACTORED FILE src/app/anvil/page.tsx ---
-'use client'; 
+'use client';
 
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import ArtisanManager from '@/components/ArtisanManager';
+import StrategySidebar from '@/components/StrategySidebar';
 import { usePodStore } from '@/store/podStore';
 import { useSagaStore } from '@/store/sagaStore';
-import StrategySidebar from '@/components/StrategySidebar'; // <-- 1. IMPORT THE NEW COMPONENT
 
 /**
  * The Artisan's Anvil: The main page for the Print-on-Demand Saga Stack.
@@ -16,31 +15,23 @@ import StrategySidebar from '@/components/StrategySidebar'; // <-- 1. IMPORT THE
  */
 export default function AnvilPage() {
   const router = useRouter();
-
-  const beginForging = usePodStore((state) => state.beginForging);
   const podStatus = usePodStore((state) => state.status);
   const grandStrategyInterest = useSagaStore((state) => state.brief.interest);
+  const beginForging = usePodStore((state) => state.beginForging);
 
   useEffect(() => {
-    if (podStatus === 'idle') {
-      if (!grandStrategyInterest || grandStrategyInterest.trim() === '') {
-        alert("A Grand Strategy is required to use the Artisan's Anvil. Returning to the Altar of Inquiry.");
-        router.push('/consult');
-      } else {
-        beginForging(grandStrategyInterest);
-      }
+    if (!grandStrategyInterest || grandStrategyInterest.trim() === '') {
+      router.replace('/consult');
+    } else {
+      beginForging(grandStrategyInterest);
     }
-  }, [podStatus, grandStrategyInterest, beginForging, router]);
-  
+  }, [grandStrategyInterest, router, beginForging]);
+
   return (
-    // Add relative positioning to the main container for the sidebar's context
-    <div className="bg-cosmic-gradient min-h-screen py-12 md:py-20 px-4 relative"> 
-      
-      {/* --- 2. ADD THE SIDEBAR COMPONENT HERE --- */}
+    <div className="bg-cosmic-gradient min-h-screen py-12 md:py-20 px-4 relative">
       <StrategySidebar />
 
       <div className="max-w-4xl mx-auto">
-        
         <header className="text-center mb-12">
           <h1 className="font-serif text-5xl md:text-6xl font-bold text-saga-secondary">
             The Artisan's Anvil
@@ -61,4 +52,3 @@ export default function AnvilPage() {
     </div>
   );
 }
-// --- END OF REFACTORED FILE src/app/anvil/page.tsx ---

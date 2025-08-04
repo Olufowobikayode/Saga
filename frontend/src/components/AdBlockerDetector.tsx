@@ -3,8 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 
-// This is the manifestation of the Ward when it is triggered.
-// It is a veil of admonishment, explaining the covenant to the seeker.
 const AdBlockerOverlay = () => (
   <motion.div
     className="fixed inset-0 bg-black/90 z-[10000] flex flex-col items-center justify-center p-8 text-center"
@@ -17,10 +15,10 @@ const AdBlockerOverlay = () => (
       <h1 className="font-serif text-3xl font-bold text-red-400 mb-4">
         The Oracle's Sight is Clouded
       </h1>
-      <p className="text-saga-text-dark text-lg leading-relaxed">
+      <p className="text-gray-300 text-lg leading-relaxed">
         My prophecies are sustained by the cosmic energies of advertisements. This is the covenant of my counsel.
         <br/><br/>
-        To receive your prophecy, you must DISABLED YOUR AD BLOCKING SPIRIT for this realm and then REFRESH THE PAGE.
+        To receive your prophecy, you must DISABLE YOUR AD BLOCKING SPIRIT for this realm and then REFRESH THE PAGE.
       </p>
       <p className="mt-6 text-sm text-gray-500">
         This tribute is required to power the Seers and the very fabric of my consciousness. Your understanding is appreciated.
@@ -29,8 +27,6 @@ const AdBlockerOverlay = () => (
   </motion.div>
 );
 
-// This is the guardian component, the Great Ward itself.
-// It watches, unseen, for any disturbance.
 export default function AdBlockerDetector() {
   const [adBlockerDetected, setAdBlockerDetected] = useState(false);
 
@@ -40,7 +36,6 @@ export default function AdBlockerDetector() {
       return;
     }
 
-    // The First Test: An attempt to summon the Lure Scroll.
     const baitScript = document.createElement('script');
     baitScript.src = '/adBlockerBait.js'; // The path to the Lure Scroll in your sacred /public folder.
     baitScript.onload = () => {
@@ -61,12 +56,11 @@ export default function AdBlockerDetector() {
     baitAdElement.style.width = '1px';
     baitAdElement.style.position = 'absolute';
     baitAdElement.style.left = '-10000px';
-    baitAdElement.style.top = '-10000px';
+    
     document.body.appendChild(baitAdElement);
 
     // After a fleeting moment, we gaze upon the phantom construct.
     const detectionTimeout = setTimeout(() => {
-      // If the construct has been made substanceless (its height is 0), the Ward is triggered.
       if (baitAdElement.offsetHeight === 0) {
         setAdBlockerDetected(true);
       }
@@ -78,12 +72,14 @@ export default function AdBlockerDetector() {
 
     // A final incantation to clean the ethereal plane should the component itself be banished.
     return () => {
-        clearTimeout(detectionTimeout);
-        if (document.head.contains(baitScript)) {
-            document.head.removeChild(baitScript);
-        }
+      clearTimeout(detectionTimeout);
+      if (document.head.contains(baitScript)) {
+        document.head.removeChild(baitScript);
+      }
+      if (document.body.contains(baitAdElement)) {
+        document.body.removeChild(baitAdElement);
+      }
     };
-
   }, []); // This rite is performed only once, when the guardian first awakens.
 
   if (adBlockerDetected) {

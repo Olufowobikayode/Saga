@@ -1,0 +1,16 @@
+{
+  "defaultFeatures": [
+    "debugging",
+    "security"
+  ],
+  "severity": "info",
+  "concurrency": 4,
+  "autoFix": false,
+  "cache": true,
+  "excludePatterns": [
+    "node_modules/**",
+    ".git/**",
+    "dist/**",
+    "build/**"
+  ]
+}

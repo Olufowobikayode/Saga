@@ -1,12 +1,12 @@
-// --- START OF FILE src/app/about/page.tsx ---
 import React from 'react';
 import Link from 'next/link';
-
+/**
 /**
  * The About Page: The Scroll of Genesis, explaining the nature and purpose of Saga.
  */
-export default function AboutPage() {
+export default function About() {
   return (
+ */
     <div className="bg-cosmic-gradient min-h-screen py-20 px-4">
       <div className="max-w-3xl mx-auto text-saga-text-light">
         
@@ -77,4 +77,3 @@ export default function AboutPage() {
     </div>
   );
 }
-// --- END OF FILE src/app/about/page.tsx ---

@@ -1,8 +1,8 @@
-# --- START OF REFACTORED FILE backend/cache.py ---
+import os
 import redis
 import logging
 import json
-import os
+import hashlib
 from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
@@ -10,31 +10,29 @@ logger = logging.getLogger(__name__)
 class RedisTTLCache:
     """
     A robust, shared cache using Redis with a Time-To-Live (TTL) for each entry.
-    This ensures that all Celery workers and web server instances share the same
-    cache, which is essential for a scalable architecture.
+    This ensures that all Celery workers and web server instances share the same cache.
     """
-    _instance: Optional[redis.Redis] = None
-
+    
+    def __init__(self):
+        self._instance: Optional[redis.Redis] = None
+    
     def _get_client(self) -> redis.Redis:
         """Establishes a connection to Redis, reusing it as a singleton."""
         if self._instance is None:
             try:
-                # Use the same environment variable as Celery for consistency.
-                redis_url = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
-                # decode_responses=True makes the client return strings instead of bytes
+                redis_url = os.getenv('REDIS_URL', 'redis://localhost:6379/0')
+                sanitized_url = redis_url.split('@')[-1] if '@' in redis_url else redis_url
                 self._instance = redis.from_url(redis_url, decode_responses=True)
-                self._instance.ping() # Verify connection
-                logger.info(f"Redis cache client connected successfully to {redis_url}.")
+                self._instance.ping()
+                logger.info(f"Redis cache client connected successfully to {sanitized_url}.")
             except Exception as e:
                 logger.critical(f"Could not connect to Redis for caching. Caching will be disabled. Error: {e}")
-                # Return a dummy object that does nothing if connection fails
-                # This makes the app resilient even if Redis is down.
                 class DummyRedis:
                     def get(self, *args, **kwargs): return None
-                    def setex(self, *args, **kwargs): return None
+                    def setex(self, *args, **kwargs): pass
                 self._instance = DummyRedis()
         return self._instance
-
+    
     def get(self, key: str) -> Optional[Any]:
         """
         Retrieves an item from the Redis cache if it exists.
@@ -50,39 +48,37 @@ class RedisTTLCache:
                 logger.info(f"CACHE MISS for key: {key[:100]}...")
                 return None
         except Exception as e:
-            logger.error(f"Error getting key '{key[:100]}...' from Redis cache: {e}")
+            logger.error(f"Redis GET failed for key {key[:100]}...: {e}")
             return None
 
-    def set(self, key: str, value: Any, ttl_seconds: int):
+    def set(self, key: str, value: Any, ttl_seconds: int = 3600):
         """
-        Adds a JSON-serializable item to the Redis cache with a specific TTL.
+        Saves an item to the Redis cache with a specific TTL.
+        The value is serialized to JSON.
         """
-        if not isinstance(ttl_seconds, int) or ttl_seconds <= 0:
-            logger.warning("Cache TTL must be a positive integer. Caching skipped.")
-            return
-            
         client = self._get_client()
         try:
-            # Serialize the value to a JSON string before storing
-            serialized_value = json.dumps(value, default=str)
-            client.setex(name=key, time=ttl_seconds, value=serialized_value)
-            logger.info(f"CACHE SET for key: {key[:100]}... (TTL: {ttl_seconds}s)")
+            serialized_value = json.dumps(value)
+            client.setex(key, ttl_seconds, serialized_value)
+            logger.info(f"CACHE SET for key: {key[:100]}... with TTL: {ttl_seconds}s")
         except TypeError as e:
-            logger.error(f"Failed to serialize value for caching. Ensure the object is JSON-serializable. Error: {e}")
+            logger.error(f"JSON serialization failed for key {key[:100]}...: {e}")
         except Exception as e:
-            logger.error(f"Error setting key '{key[:100]}...' in Redis cache: {e}")
+            logger.error(f"Redis SET failed for key {key[:100]}...: {e}")
 
-
-# --- Global Cache Instance ---
-# This single, global instance will be imported by any module needing caching.
+# This is the shared instance that will be imported by other modules
 seer_cache = RedisTTLCache()
 
-def generate_cache_key(*args: Any, **kwargs: Any) -> str:
+def generate_cache_key(operation: str, **kwargs: Any) -> str:
     """
-    Creates a consistent, unique cache key from function arguments.
-    (This function remains unchanged as its logic is sound).
+    Creates a consistent, unique cache key from an operation name and its parameters.
+    This ensures that the same call with the same arguments hits the same cache entry.
+    Uses SHA256 for a secure and collision-resistant hash.
     """
-    # Sort kwargs to ensure consistent key order
-    sorted_kwargs = sorted(kwargs.items())
-    return f"{args}:{sorted_kwargs}"
-# --- END OF REFACTORED FILE backend/cache.py ---
+    # Use json.dumps for deterministic serialization of parameters
+    key_data = json.dumps({
+        'operation': operation,
+        'params': sorted(kwargs.items()) # Sort for consistency
+    }, sort_keys=True)
+    
+    return hashlib.sha256(key_data.encode()).hexdigest()

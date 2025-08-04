@@ -16,7 +16,6 @@ export default function EchoChamber() {
   const isLoading = status === 'weaving_comment';
 
   const { sessionId, isLoading: isSessionLoading } = useSession();
-
   const [postContent, setPostContent] = useState('');
 
   const handleSubmit = () => {
@@ -29,6 +28,11 @@ export default function EchoChamber() {
       return;
     }
     submitPostToCommentOn(postContent, sessionId);
+  };
+
+  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    handleSubmit();
   };
 
   return (
@@ -50,7 +54,7 @@ export default function EchoChamber() {
 
       <div className="bg-saga-surface p-8 md:p-12 rounded-lg border border-white/10 shadow-lg">
         <form 
-          onSubmit={(e: React.FormEvent<HTMLFormElement>) => { e.preventDefault(); handleSubmit(); }} 
+          onSubmit={handleFormSubmit}
           className="space-y-8"
         >
           <div className="bg-saga-bg p-4 rounded-lg border border-saga-primary/20">
@@ -71,7 +75,7 @@ export default function EchoChamber() {
 
           <div className="pt-4 text-center">
             <SagaButton 
-              onClick={handleSubmit} 
+              type="submit"
               className="py-3 px-8 text-lg"
               disabled={isLoading || isSessionLoading}
             >

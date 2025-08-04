@@ -1,4 +1,3 @@
-// --- START OF FILE src/components/ToneChamber.tsx ---
 'use client';
 
 import React from 'react';
@@ -23,7 +22,7 @@ const toneOptions = [
     id: 'Fun',
     title: "Fun & Witty",
     description: "Write as a clever skald. Use humor, wit, and playful language.",
-    icon: "😂"
+    icon: "🎭"
   },
   {
     id: 'Inspirational',
@@ -35,7 +34,7 @@ const toneOptions = [
     id: 'Formal',
     title: "Formal & Professional",
     description: "Write as a royal scribe. Use formal language suitable for platforms like LinkedIn.",
-    icon: "🖋️"
+    icon: "👔"
   }
 ];
 
@@ -60,7 +59,7 @@ export default function ToneChamber() {
           Choose the Voice of the Saga
         </h2>
         <p className="mt-4 text-lg text-saga-text-dark">
-          How shall the story of "<span className="text-saga-secondary">{chosenSpark?.title}</span>" be told?
+          How shall the story of "<span className="text-saga-secondary">{chosenSpark?.title || 'your chosen spark'}</span>" be told?
         </p>
       </header>
 
@@ -74,6 +73,7 @@ export default function ToneChamber() {
           >
             <button
               onClick={() => chooseTone(option.id)}
+              aria-label={`Select ${option.title} tone for writing`}
               className="w-full h-full bg-saga-surface p-6 rounded-lg border border-white/10 shadow-lg text-left
                          hover:border-saga-primary hover:scale-105 transition-all duration-300 group"
             >
@@ -91,4 +91,3 @@ export default function ToneChamber() {
     </motion.div>
   );
 }
-// --- END OF FILE src/components/ToneChamber.tsx ---

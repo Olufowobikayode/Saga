@@ -17,33 +17,28 @@ export default function AnvilForm() {
   const isLoading = status === 'forging_angles';
   
   const { sessionId, isLoading: isSessionLoading } = useSession();
-
+  
   const [productName, setProductName] = useState('');
   const [productDescription, setProductDescription] = useState('');
   const [targetAudience, setTargetAudience] = useState('');
-
+  
   const handleSubmit = () => {
-    if (!productName || !productDescription || !targetAudience) {
-      alert("The Skald requires a Name, Description, and Target Audience to begin the forging.");
+    if (isSessionLoading || !sessionId) {
+      alert("Session is not yet ready. Please wait a moment.");
       return;
     }
 
-    if (isSessionLoading || !sessionId) {
-      alert("Session is not yet ready. Please wait a moment.");
+    if (!productName.trim() || !productDescription.trim() || !targetAudience.trim()) {
+      alert("The Skald requires a Name, Description, and Target Audience to begin the forging.");
       return;
     }
 
     commandAnvil(productName, productDescription, targetAudience, sessionId);
   };
   
-  const handleRetry = () => {
-    handleSubmit();
-  };
-
   return (
     <motion.div
       key="anvil-form"
-      initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.5 }}
@@ -54,14 +49,12 @@ export default function AnvilForm() {
       >
         <div className="text-center border-b border-saga-primary/20 pb-6 mb-8">
           <h2 className="font-serif text-3xl text-saga-primary">Present Your Artifact</h2>
-          <p className="text-saga-text-dark mt-2">Provide the details of the product or service you wish to champion.</p>
         </div>
 
         <InputRune
           id="productName"
           name="productName"
           label="Product or Service Name"
-          placeholder="e.g., 'The Chronos Watch', 'AI-Powered Copywriting Service'"
           value={productName}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setProductName(e.target.value)}
         />
@@ -71,7 +64,6 @@ export default function AnvilForm() {
           name="productDescription"
           label="Product Description"
           as="textarea"
-          placeholder="Describe its features, benefits, and what makes it unique."
           value={productDescription}
           onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setProductDescription(e.target.value)}
         />
@@ -95,7 +87,7 @@ export default function AnvilForm() {
           </SagaButton>
         </div>
 
-        <ErrorMessage error={error} onRetry={handleRetry} />
+        <ErrorMessage error={error} onRetry={handleSubmit} />
         
       </form>
     </motion.div>

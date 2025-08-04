@@ -1,9 +1,8 @@
-// --- START OF FILE src/components/HallOfScrutiny.tsx ---
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
 import { useCommerceStore, AuditType } from '@/store/commerceStore';
+import { motion } from 'framer-motion';
 
 // SAGA UI: Defining the data for the three audit type cards.
 const auditOptions = [
@@ -21,7 +20,7 @@ const auditOptions = [
   },
   {
     id: 'Account Prediction',
-    title: "Divine an Account Prediction",
+    title: "Perform an Account Prediction",
     description: "Synthesize both financial and market data to prophesize your future outcomes.",
     icon: "🔮"
   }
@@ -31,15 +30,12 @@ const auditOptions = [
  * HallOfScrutiny: Displays the three audit types for the user to choose from.
  */
 export default function HallOfScrutiny() {
-  // SAGA LOGIC: Get the 'chooseAuditType' rite from the store.
-  const chooseAuditType = useCommerceStore((state) => state.chooseAuditType);
+  const { chooseAuditType } = useCommerceStore();
 
   return (
     <motion.div
-      key="hall-of-scrutiny"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
       transition={{ duration: 0.5 }}
     >
       <header className="text-center mb-12">
@@ -51,7 +47,7 @@ export default function HallOfScrutiny() {
         </p>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {auditOptions.map((option, index) => (
           <motion.div
             key={option.id}
@@ -61,8 +57,7 @@ export default function HallOfScrutiny() {
           >
             <button
               onClick={() => chooseAuditType(option.id as AuditType)}
-              className="w-full h-full bg-saga-surface p-8 rounded-lg border border-white/10 shadow-lg text-left
-                         hover:border-saga-primary hover:scale-105 transition-all duration-300 group"
+              className="w-full h-full bg-saga-surface p-8 rounded-lg border border-white/10 shadow-lg text-left hover:border-saga-primary hover:scale-105 transition-all duration-300 group"
             >
               <div className="text-5xl mb-4">{option.icon}</div>
               <h3 className="font-serif text-2xl font-bold text-saga-primary mb-2 group-hover:text-saga-secondary transition-colors">
@@ -78,4 +73,3 @@ export default function HallOfScrutiny() {
     </motion.div>
   );
 }
-// --- END OF FILE src/components/HallOfScrutiny.tsx ---

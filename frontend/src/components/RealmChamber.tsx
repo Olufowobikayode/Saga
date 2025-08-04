@@ -1,9 +1,7 @@
-// --- START OF FILE src/components/RealmChamber.tsx ---
 'use client';
-
 import React from 'react';
-import { motion } from 'framer-motion';
 import { useContentStore } from '@/store/contentStore';
+import { motion } from 'framer-motion';
 
 // SAGA UI: Defining the data for our platform selection cards.
 // This is a direct frontend representation of the backend's PLATFORM_NATURES dictionary.
@@ -23,12 +21,13 @@ const realmOptions = [
  */
 export default function RealmChamber() {
   // SAGA LOGIC: Get the necessary state and function from the store.
-  const chooseRealm = useContentStore((state) => state.chooseRealm);
-  const chosenTone = useContentStore((state) => state.chosenTone);
+  const { chooseRealm, chosenTone } = useContentStore((state) => ({
+    chooseRealm: state.chooseRealm,
+    chosenTone: state.chosenTone
+  }));
 
   return (
     <motion.div
-      key="realm-chamber"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -39,7 +38,7 @@ export default function RealmChamber() {
           Choose the Realm of Proclamation
         </h2>
         <p className="mt-4 text-lg text-saga-text-dark">
-          In which digital realm shall this <span className="text-saga-secondary">{chosenTone}</span> saga be told?
+          In which digital realm shall this <span className="text-saga-secondary">{chosenTone || 'untold'}</span> saga be told?
         </p>
       </header>
 
@@ -72,4 +71,3 @@ export default function RealmChamber() {
     </motion.div>
   );
 }
-// --- END OF FILE src/components/RealmChamber.tsx ---

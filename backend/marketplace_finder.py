@@ -9,24 +9,24 @@ from googlesearch import search as google_search
 from duckduckgo_search import DDGS
 from fake_useragent import UserAgent
 
-# ### FIX: Import the caching utilities
 from backend.cache import seer_cache, generate_cache_key
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - [SAGA:SCOUT] - %(message)s')
 logger = logging.getLogger(__name__)
 
-SearchEngine = Literal["duckduckgo", "google"]
-
 class MarketplaceScout:
+    SearchEngine = Literal["duckduckgo", "google"]
     """
     Saga's multi-engine scout, tasked with discovering realms of commerce and knowledge.
-    It primarily uses DuckDuckGo for reliability and can use Google for deep dives,
-    making it resilient and versatile. It now uses a cache to avoid repeated searches.
+    It uses multiple search engines and caching to avoid repeated searches, making it resilient and versatile.
     """
+    
     def __init__(self):
         self.found_domains: Set[str] = set()
         try:
             self.ua = UserAgent()
+        except (ConnectionError, ValueError, ImportError) as e:
+            logger.warning(f"Failed to initialize UserAgent: {e}")
+            self.ua = None
         except Exception:
             self.ua = None
 
@@ -38,7 +38,6 @@ class MarketplaceScout:
 
         self.GENERAL_SEARCH_QUERIES: List[str] = [
             "top e-commerce marketplaces 2025", "largest online shopping platforms global",
-            "list of global c2c marketplaces", "alternatives to Amazon marketplace",
         ]
 
         self.NICHE_SEARCH_QUERIES_TEMPLATE: str = 'best marketplaces for selling {niche}'
@@ -46,123 +45,91 @@ class MarketplaceScout:
         self.QA_SITE_QUERIES_TEMPLATE: str = 'top q&a sites for {interest}'
         
         self.EXCLUSION_LIST: List[str] = [
-            'wikipedia.org', 'youtube.com', 'pinterest.com', 'forbes.com', 'cnbc.com', 'businessinsider.com',
-            'techcrunch.com', 'reddit.com', 'quora.com', 'stackoverflow.com', 'github.com', 'shopify.com',
+            'wikipedia.org', 'youtube.com', 'pinterest.com', 'forbes.com', 'wsj.com', 'nytimes.com', 'techcrunch.com',
+            'bloomberg.com', 'reuters.com', 'cnbc.com', 'theverge.com', 'businessinsider.com', 'marketwatch.com',
+            'investopedia.com', 'nerdwallet.com', 'wirecutter.com', 'cnet.com', 'pcmag.com', 'tomsguide.com',
+            'statista.com', 'oberlo.com', 'shopify.com', 'bigcommerce.com', 'volusion.com', 'wix.com', 'squarespace.com'
         ]
 
-    def _search(self, query: str, num_results: int = 10, engine: SearchEngine = "duckduckgo") -> List[str]:
-        """A master search method that can delegate to different search engines."""
-        logger.info(f"Scout is searching for: '{query}' using {engine.capitalize()}...")
-        try:
-            if engine == "duckduckgo":
-                with DDGS() as ddgs:
-                    results = [r['href'] for r in ddgs.text(query, max_results=num_results)]
-                return results
-            
-            elif engine == "google":
-                user_agent = self.ua.random if self.ua else "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.0.0 Safari/537.36"
-                return list(google_search(query, num_results=num_results, stop=num_results, pause=3.0, user_agent=user_agent))
+    def _get_user_agent(self) -> str:
+        if self.ua:
+            return self.ua.random
+        return "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
 
+    def _is_valid_and_not_excluded(self, url: str) -> bool:
+        if not url or not url.startswith(('http', 'https')):
+            return False
+        try:
+            parsed_url = tldextract.extract(url)
+            domain = f"{parsed_url.domain}.{parsed_url.suffix}"
+            return domain not in self.EXCLUSION_LIST and domain not in self.found_domains
+        except (ValueError, AttributeError):
+            return False
+
+    def _search_with_duckduckgo(self, query: str, max_results: int = 20) -> List[str]:
+        results = []
+        try:
+            with DDGS() as ddgs:
+                search_results = ddgs.text(query, max_results=max_results)
+                if search_results:
+                    for r in search_results:
+                        results.append(r['href'])
         except Exception as e:
-            logger.error(f"The scout was halted while searching '{query}' with {engine}: {e}")
-            if "HTTP Error 429" in str(e):
-                logger.warning(f"{engine.capitalize()}'s guardians have noticed our presence. Pausing...")
-                time.sleep(180)
-        return []
+            logger.error(f"DuckDuckGo search failed for query '{query}': {e}")
+        return results
 
-    def _validate_and_add_domain(self, url: str) -> None:
-        """Parses a URL, validates it, and adds the domain to the found list if it's new and valid."""
+    def _search_with_google(self, query: str, num_results: int = 20) -> List[str]:
+        results = []
         try:
-            if not url.startswith(('http://', 'https://')):
-                return
-            domain = tldextract.extract(url).registered_domain
-            if not domain or domain in self.EXCLUSION_LIST or domain in self.found_domains:
-                return
-            
-            logger.info(f"  [+] Scout discovered a new potential realm: {domain} from {url}")
-            self.found_domains.add(domain)
-
+            # google_search is a generator
+            for url in google_search(query, num_results=num_results, sleep_interval=5, user_agent=self._get_user_agent()):
+                results.append(url)
         except Exception as e:
-            logger.warning(f"Could not parse or validate URL {url}: {e}")
+            logger.error(f"Google search failed for query '{query}': {e}")
+        return results
 
-    def find_general_marketplaces(self, output_filename: str = "discovered_marketplaces.txt") -> List[str]:
-        """Discovers general e-commerce marketplaces using the primary, reliable engine."""
-        logger.info("--- Scout commencing mission: Discover General Marketplaces ---")
-        self.found_domains = {tldextract.extract(url).registered_domain for url in self.SEED_MARKETPLACES}
-        
-        for query in self.GENERAL_SEARCH_QUERIES:
-            results = self._search(query, engine="duckduckgo")
-            for url in results:
-                self._validate_and_add_domain(url)
-        
-        sorted_domains = sorted(list(self.found_domains))
-        try:
-            with open(output_filename, "w") as f:
-                for domain in sorted_domains:
-                    f.write(f"{domain}\n")
-            logger.info(f"Knowledge base of {len(sorted_domains)} general marketplaces has been updated in {output_filename}")
-        except IOError as e:
-            logger.error(f"Failed to save the knowledge base: {e}")
-        return sorted_domains
-
-    def find_niche_realms(self, topic: str, num_results: int = 10) -> List[str]:
-        """
-        Performs a focused, resilient, and cached search for niche-specific realms.
-        """
-        # ### ENHANCEMENT: Implement caching for this expensive operation.
-        cache_key = generate_cache_key("find_niche_realms", topic=topic, num_results=num_results)
+    def _perform_search(self, query: str, engine: SearchEngine, num_results: int) -> List[str]:
+        cache_key = generate_cache_key("marketplace_search", query=query, engine=engine, num_results=num_results)
         cached_results = seer_cache.get(cache_key)
-        if cached_results is not None:
+        if cached_results:
             return cached_results
 
-        logger.info(f"--- Scout commencing mission: Discover Niche Realms for '{topic}' ---")
+        logger.info(f"Searching for '{query}' using {engine}...")
+        if engine == 'duckduckgo':
+            results = self._search_with_duckduckgo(query, max_results=num_results)
+        else: # google
+            results = self._search_with_google(query, num_results=num_results)
         
-        queries = [
-            self.NICHE_SEARCH_QUERIES_TEMPLATE.format(niche=topic),
-            self.BEST_PRODUCTS_QUERIES_TEMPLATE.format(interest=topic),
-            self.QA_SITE_QUERIES_TEMPLATE.format(interest=topic)
-        ]
-        
-        all_urls = set()
+        seer_cache.set(cache_key, results, ttl_seconds=604800) # Cache for 7 days
+        return results
+
+    def discover_marketplaces(self, niche: Optional[str] = None, interest: Optional[str] = None, num_per_query: int = 10) -> List[str]:
+        self.found_domains.clear()
+        # Add seed marketplaces to found_domains to avoid duplicates
+        for url in self.SEED_MARKETPLACES:
+            parsed = tldextract.extract(url)
+            self.found_domains.add(f"{parsed.domain}.{parsed.suffix}")
+
+        all_urls = list(self.SEED_MARKETPLACES)
+        queries = list(self.GENERAL_SEARCH_QUERIES)
+        if niche:
+            queries.append(self.NICHE_SEARCH_QUERIES_TEMPLATE.format(niche=niche))
+        if interest:
+            queries.append(self.BEST_PRODUCTS_QUERIES_TEMPLATE.format(interest=interest))
+            queries.append(self.QA_SITE_QUERIES_TEMPLATE.format(interest=interest))
 
         for query in queries:
-            results = self._search(query, num_results=num_results, engine="duckduckgo")
+            # Alternate between search engines
+            google_results = self._perform_search(query, 'google', num_per_query)
+            ddg_results = self._perform_search(query, 'duckduckgo', num_per_query)
             
-            if len(results) < num_results / 2:
-                logger.warning(f"DuckDuckGo returned few results for '{query}'. Falling back to Google for a deep dive.")
-                time.sleep(2)
-                google_results = self._search(query, num_results=num_results, engine="google")
-                results.extend(google_results)
+            for url in google_results + ddg_results:
+                if self._is_valid_and_not_excluded(url):
+                    parsed = tldextract.extract(url)
+                    domain = f"{parsed.domain}.{parsed.suffix}"
+                    self.found_domains.add(domain)
+                    all_urls.append(url)
+            
+            time.sleep(1) # Respectful delay between queries
 
-            for url in results:
-                all_urls.add(url)
-
-        final_results = list(all_urls)
-        logger.info(f"Scout has returned with {len(final_results)} potential niche realms for '{topic}'.")
-        
-        # ### ENHANCEMENT: Set the result in the cache with a long TTL (1 day = 86400 seconds).
-        seer_cache.set(cache_key, final_results, ttl_seconds=86400)
-        
-        return final_results
-
-# Standalone execution for testing
-if __name__ == "__main__":
-    scout = MarketplaceScout()
-    
-    print("\n--- Testing Niche Discovery with Caching ---")
-    start_time = time.time()
-    print("--- First Call (should be slow) ---")
-    niche_realms_1 = scout.find_niche_realms("fountain pen restoration")
-    duration_1 = time.time() - start_time
-    print(f"Found {len(niche_realms_1)} realms in {duration_1:.2f} seconds.")
-
-    start_time_2 = time.time()
-    print("\n--- Second Call (should be instant) ---")
-    niche_realms_2 = scout.find_niche_realms("fountain pen restoration")
-    duration_2 = time.time() - start_time_2
-    print(f"Found {len(niche_realms_2)} realms in {duration_2:.4f} seconds.")
-
-    if duration_2 < 0.1 and len(niche_realms_1) == len(niche_realms_2):
-        print("\n[SUCCESS] Caching is working as expected!")
-    else:
-        print("\n[FAILURE] Caching is not working correctly.")
+        return list(dict.fromkeys(all_urls)) # Return unique URLs while preserving order

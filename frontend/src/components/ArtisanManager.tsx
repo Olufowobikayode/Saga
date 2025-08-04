@@ -1,9 +1,8 @@
-// --- START OF FILE frontend/src/components/ArtisanManager.tsx ---
 'use client';
 
 import React from 'react';
 import { usePodStore } from '@/store/podStore';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import RitualScreen from './RitualScreen';
 import StyleChamber from './StyleChamber';
 import HallOfConcepts from './HallOfConcepts';
@@ -13,14 +12,14 @@ import DesignPackageScroll from './DesignPackageScroll';
  * ArtisanManager: The master controller for the entire Print-on-Demand workflow.
  * It reads the status from the podStore and renders the appropriate UI.
  */
-export default function ArtisanManager() {
-  const status = usePodStore((state) => state.status);
-  const ritualPromise = usePodStore((state) => state.ritualPromise);
-
-  const handleRitualComplete = () => {
+const ArtisanManager: React.FC = () => {
+  const handleRitualComplete = React.useCallback(() => {
     console.log("ArtisanManager acknowledges ritual completion.");
     // The store manages its own state transitions upon promise resolution.
-  };
+  }, []);
+
+  const status = usePodStore((state) => state.status);
+  const ritualPromise = usePodStore((state) => state.ritualPromise);
 
   const renderCurrentStage = () => {
     switch (status) {
@@ -35,16 +34,16 @@ export default function ArtisanManager() {
       case 'package_revealed':
         return <DesignPackageScroll />;
 
-      // Ritual States
       case 'hunting_opportunities':
       case 'forging_package':
-        // CORRECTED: Pass the required props to RitualScreen
-        return (
+        return ritualPromise ? (
           <RitualScreen
             key={`artisan-ritual-${status}`}
             ritualPromise={ritualPromise}
             onRitualComplete={handleRitualComplete}
           />
+        ) : (
+          <div className="text-center p-8">Preparing ritual...</div>
         );
 
       // Default/Idle State
@@ -56,9 +55,18 @@ export default function ArtisanManager() {
   return (
     <div>
       <AnimatePresence mode="wait">
-        {renderCurrentStage()}
+        <motion.div 
+          key={status}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.3 }}
+        >
+          {renderCurrentStage()}
+        </motion.div>
       </AnimatePresence>
     </div>
   );
-}
-// --- END OF FILE frontend/src/components/ArtisanManager.tsx ---
+};
+
+export default ArtisanManager;

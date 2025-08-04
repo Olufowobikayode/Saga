@@ -1,8 +1,248 @@
 import { create } from 'zustand';
 
-// Shared Polling Helper
+const API_BASE_URL = process.env.NEXT_PUBLIC_SAGA_API_URL || '';
+const API_BASE_URL = process.env.NEXT_PUBLIC_SAGA_API_URL || '';
+const pollProphecy = (taskId: string, onComplete: (result: any) => void, onError: (error: any) => void, timeout: number = 300000) => {
+  if (!API_BASE_URL) {
+    onError({ error: "API base URL is not configured" });
+    return () => {};
+  }
+  
+  const startTime = Date.now();
+  const interval = setInterval(async () => {
+    if (Date.now() - startTime > timeout) {
+      clearInterval(interval);
+      onError({ error: "Polling timeout reached" });
+      return;
+    }
+    
+    try {
+      const res = await fetch(`${API_BASE_URL}/prophesy/status/${taskId}`);
+      if (!res.ok) throw new Error("Failed to get prophecy status.");
+      const data = await res.json();
+      if (data.status === 'SUCCESS') {
+        clearInterval(interval);
+        if (data.result?.error) onError(data.result);
+        else onComplete(data.result);
+      } else if (data.status === 'FAILURE') {
+        clearInterval(interval);
+        onError(data.result || { error: "Prophecy failed without a reason." });
+      }
+    } catch (err) {
+      clearInterval(interval);
+      onError({ error: "Network error while checking prophecy status.", details: err });
+    }
+  }, 4000);
+  
+  return () => clearInterval(interval);
+};
+  if (!API_BASE_URL) {
+    onError({ error: "API base URL is not configured" });
+    return () => {};
+  }
+  
+  const startTime = Date.now();
+  const interval = setInterval(async () => {
+    if (Date.now() - startTime > timeout) {
+      clearInterval(interval);
+      onError({ error: "Polling timeout reached" });
+      return;
+    }
+    
+    try {
+      const res = await fetch(`${API_BASE_URL}/prophesy/status/${taskId}`);
+      if (!res.ok) throw new Error("Failed to get prophecy status.");
+      const data = await res.json();
+      if (data.status === 'SUCCESS') {
+        clearInterval(interval);
+        if (data.result?.error) onError(data.result);
+        else onComplete(data.result);
+      } else if (data.status === 'FAILURE') {
+        clearInterval(interval);
+        onError(data.result || { error: "Prophecy failed without a reason." });
+      }
+    } catch (err) {
+      clearInterval(interval);
+      onError({ error: "Network error while checking prophecy status.", details: err });
+    }
+  }, 4000);
+  
+  return () => clearInterval(interval);
+};
+  if (!API_BASE_URL) {
+    onError({ error: "API base URL is not configured" });
+    return () => {};
+  }
+  
+  const startTime = Date.now();
+  const interval = setInterval(async () => {
+    if (Date.now() - startTime > timeout) {
+      clearInterval(interval);
+      onError({ error: "Polling timeout reached" });
+      return;
+    }
+    
+    try {
+      if (!res.ok) throw new Error("Failed to get prophecy status.");
+      const data = await res.json();
+      if (data.status === 'SUCCESS') {
+        clearInterval(interval);
+        if (data.result?.error) onError(data.result);
+        else onComplete(data.result);
+      } else if (data.status === 'FAILURE') {
+        clearInterval(interval);
+        onError(data.result || { error: "Prophecy failed without a reason." });
+      }
+    } catch (err) {
+      clearInterval(interval);
+      onError({ error: "Network error while checking prophecy status.", details: err });
+    }
+  }, 4000);
+  
+  return () => clearInterval(interval);
+};
+  if (!API_BASE_URL) {
+    onError({ error: "API base URL is not configured" });
+    return () => {};
+  }
+  
+  const startTime = Date.now();
+  const interval = setInterval(async () => {
+    if (Date.now() - startTime > timeout) {
+      onError({ error: "Polling timeout reached" });
+      return;
+    }
+    
+    try {
+      const res = await fetch(`${API_BASE_URL}/prophesy/status/${taskId}`);
+      if (!res.ok) throw new Error("Failed to get prophecy status.");
+      const data = await res.json();
+      if (data.status === 'SUCCESS') {
+        clearInterval(interval);
+        if (data.result?.error) onError(data.result);
+        else onComplete(data.result);
+      } else if (data.status === 'FAILURE') {
+        clearInterval(interval);
+      }
+    } catch (err) {
+      clearInterval(interval);
+      onError({ error: "Network error while checking prophecy status.", details: err });
+    }
+  }, 4000);
+  
+  return () => clearInterval(interval);
+};
+  if (!API_BASE_URL) {
+    onError({ error: "API base URL is not configured" });
+    return () => {};
+  }
+  
+  const startTime = Date.now();
+  const interval = setInterval(async () => {
+    if (Date.now() - startTime > timeout) {
+      clearInterval(interval);
+      onError({ error: "Polling timeout reached" });
+      return;
+    }
+    
+    try {
+      if (!res.ok) throw new Error("Failed to get prophecy status.");
+      const data = await res.json();
+      if (data.status === 'SUCCESS') {
+        clearInterval(interval);
+        if (data.result?.error) onError(data.result);
+        clearInterval(interval);
+        onError(data.result || { error: "Prophecy failed without a reason." });
+      }
+    } catch (err) {
+      clearInterval(interval);
+      onError({ error: "Network error while checking prophecy status.", details: err });
+    }
+  }, 4000);
+  
+  return () => clearInterval(interval);
+};
 const pollProphecy = (taskId: string, onComplete: (result: any) => void, onError: (error: any) => void) => {
-  const API_BASE_URL = process.env.NEXT_PUBLIC_SAGA_API_URL;
+  const interval = setInterval(async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/prophesy/status/${taskId}`);
+      if (!res.ok) throw new Error("Failed to get prophecy status.");
+      const data = await res.json();
+      if (data.status === 'SUCCESS') {
+        clearInterval(interval);
+        if (data.result?.error) onError(data.result);
+        else onComplete(data.result);
+      } else if (data.status === 'FAILURE') {
+        clearInterval(interval);
+        onError(data.result || { error: "Prophecy failed without a reason." });
+      }
+        clearInterval(interval);
+        if (data.result?.error) onError(data.result);
+        else onComplete(data.result);
+      clearInterval(interval);
+      onError({ error: "Network error while checking prophecy status.", details: err });
+  }, 4000);
+  
+  return () => clearInterval(interval);
+};
+
+// --- State Types ---
+type ForgeStatus = 'idle' | 'awaiting_anvil' | 'forging_angles' | 'angles_revealed' | 'awaiting_platform_html' | 'awaiting_scribe' | 'awaiting_platform_text' | 'forging_asset' | 'asset_revealed' | 'prompt_unveiled' | 'scroll_unfurled';
+interface Angle { angle_id: string; title: string; description: string; framework_of_conquest: string[]; }
+interface FinalAsset { [key: string]: any; }
+
+const pollProphecy = (taskId: string, onComplete: (result: any) => void, onError: (error: any) => void) => {
+const pollProphecy = (taskId: string, onComplete: (result: any) => void, onError: (error: any) => void, timeout: number = 300000) => {
+  const interval = setInterval(async () => {
+    if (Date.now() - startTime > timeout) {
+      clearInterval(interval);
+      onError({ error: "Polling timeout reached" });
+      return;
+    }
+    
+    try {
+      const res = await fetch(`${API_BASE_URL}/prophesy/status/${taskId}`);
+      if (!res.ok) throw new Error("Failed to get prophecy status.");
+      const data = await res.json();
+      if (data.status === 'SUCCESS') {
+        clearInterval(interval);
+        if (data.result?.error) onError(data.result);
+        else onComplete(data.result);
+      } else if (data.status === 'FAILURE') {
+        clearInterval(interval);
+        onError(data.result || { error: "Prophecy failed without a reason." });
+      }
+    } catch (err) {
+      clearInterval(interval);
+    }
+  }, 4000);
+  
+  return () => clearInterval(interval);
+};
+    try {
+      const res = await fetch(`${API_BASE_URL}/prophesy/status/${taskId}`);
+const pollProphecy = (taskId: string, onComplete: (result: any) => void, onError: (error: any) => void, pollInterval: number = 4000) => {
+      const data = await res.json();
+      if (data.status === 'SUCCESS') {
+        clearInterval(interval);
+        if (data.result?.error) onError(data.result);
+        else onComplete(data.result);
+      } else if (data.status === 'FAILURE') {
+        clearInterval(interval);
+        onError(data.result || { error: "Prophecy failed without a reason." });
+      }
+    } catch (err) {
+      clearInterval(interval);
+      onError({ error: "Network error while checking prophecy status.", details: err });
+    }
+  }, 4000);
+  
+  return () => clearInterval(interval);
+};
+const API_BASE_URL = process.env.NEXT_PUBLIC_SAGA_API_URL;
+  if (!API_BASE_URL) {
+    onError({ error: "API base URL is not configured" });
+    return () => {};
   const interval = setInterval(async () => {
     try {
       const res = await fetch(`${API_BASE_URL}/prophesy/status/${taskId}`);
@@ -17,6 +257,98 @@ const pollProphecy = (taskId: string, onComplete: (result: any) => void, onError
         onError(data.result || { error: "Prophecy failed without a reason." });
       }
     } catch (err) {
+      clearInterval(interval);
+      onError({ error: "Network error while checking prophecy status.", details: err });
+  }, 4000);
+  
+  return () => clearInterval(interval);
+};
+// Move API_BASE_URL to module level
+const API_BASE_URL = process.env.NEXT_PUBLIC_SAGA_API_URL;
+  const API_BASE_URL = process.env.NEXT_PUBLIC_SAGA_API_URL;
+  const interval = setInterval(async () => {
+    try {
+const pollProphecy = (taskId: string, onComplete: (result: any) => void, onError: (error: any) => void, pollInterval: number = 4000) => {
+      if (!res.ok) throw new Error("Failed to get prophecy status.");
+      const data = await res.json();
+      if (data.status === 'SUCCESS') {
+        clearInterval(interval);
+        if (data.result?.error) onError(data.result);
+      } else if (data.status === 'FAILURE') {
+        clearInterval(interval);
+        onError(data.result || { error: "Prophecy failed without a reason." });
+      }
+    } catch (err) {
+      clearInterval(interval);
+    }
+  }, 4000);
+  
+const pollProphecy = (taskId: string, onComplete: (result: any) => void, onError: (error: any) => void, pollInterval: number = 4000) => {
+  return () => clearInterval(interval);
+};
+const pollProphecy = (taskId: string, onComplete: (result: any) => void, onError: (error: any) => void) => {
+  const API_BASE_URL = process.env.NEXT_PUBLIC_SAGA_API_URL;
+  const interval = setInterval(async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/prophesy/status/${taskId}`);
+      if (!res.ok) throw new Error("Failed to get prophecy status.");
+      const data = await res.json();
+const API_BASE_URL = process.env.NEXT_PUBLIC_SAGA_API_URL || '';
+        clearInterval(interval);
+interface MarketingSagaState {
+  status: ForgeStatus;
+  error: string | null;
+  ritualPromise: Promise<any> | null;
+  
+  anglesResult: { marketing_angles: Angle[] } & any | null;
+  chosenAssetType: string | null;
+  finalAsset: FinalAsset | null;
+  unveiledPrompt: { type: 'Image' | 'Video', title: string, content: string } | null;
+  unfurledScroll: any | null;
+  
+  // ADDED: State to remember the last asset request details for regeneration.
+  lastAssetDetails: { platform?: string; length?: string; } | null;
+
+  // Rites of the Forge
+  invokeForge: () => void;
+  commandAnvil: (productName: string, productDescription: string, targetAudience: string, sessionId: string) => void;
+  chooseAssetType: (assetType: string) => void;
+  choosePlatform: (platform: string, sessionId: string) => void;
+  chooseLength: (length: string, sessionId: string) => void;
+  regenerateAsset: (sessionId: string) => void;
+  unveilPrompt: (type: 'Image' | 'Video') => void;
+  unfurlScroll: (scrollType: 'html_code' | 'deployment_guide') => void;
+  returnToScroll: () => void;
+  resetForge: () => void;
+
+  // This is an internal helper, so we declare it here.
+  _forgeFinalAsset: (details: { platform?: string; length?: string; }, sessionId: string) => void;
+}
+        else onComplete(data.result);
+      } else if (data.status === 'FAILURE') {
+        clearInterval(interval);
+        onError(data.result || { error: "Prophecy failed without a reason." });
+    } catch (err) {
+      clearInterval(interval);
+      onError({ error: "Network error while checking prophecy status.", details: err });
+  }, 4000);
+  
+  // Return cleanup function
+  return () => clearInterval(interval);
+};
+  const interval = setInterval(async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/prophesy/status/${taskId}`);
+      if (!res.ok) throw new Error("Failed to get prophecy status.");
+      const data = await res.json();
+      if (data.status === 'SUCCESS') {
+        if (data.result?.error) onError(data.result);
+        else onComplete(data.result);
+      } else if (data.status === 'FAILURE') {
+        clearInterval(interval);
+        onError(data.result || { error: "Prophecy failed without a reason." });
+      }
+const pollProphecy = (taskId: string, onComplete: (result: any) => void, onError: (error: any) => void, interval: number = 4000) => {
       clearInterval(interval);
       onError({ error: "Network error while checking prophecy status.", details: err });
     }
@@ -37,7 +369,8 @@ interface MarketingSagaState {
   chosenAssetType: string | null;
   finalAsset: FinalAsset | null;
   unveiledPrompt: { type: 'Image' | 'Video', title: string, content: string } | null;
-  unfurledScroll: { title: string, content: string | object } | null;
+// Move API_BASE_URL to module level
+const API_BASE_URL = process.env.NEXT_PUBLIC_SAGA_API_URL;
   
   // ADDED: State to remember the last asset request details for regeneration.
   lastAssetDetails: { platform?: string; length?: string; } | null;

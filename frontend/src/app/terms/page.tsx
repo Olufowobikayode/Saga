@@ -1,14 +1,11 @@
-// --- START OF FILE src/app/terms/page.tsx ---
 import React from 'react';
 import Link from 'next/link';
 
 /**
  * The Terms and Conditions Page: The Scroll of Covenants, defining the rules
- * of engagement for consulting the Oracle.
  */
 export default function TermsPage() {
-  const lastUpdated = "July 27, 2024";
-  const contactEmail = "oracle@saga-ai.com"; // Replace with your actual contact email
+  const lastUpdated = "December 2024"; // This can be updated manually or fetched dynamically
 
   return (
     <div className="bg-cosmic-gradient min-h-screen py-20 px-4">
@@ -105,4 +102,3 @@ export default function TermsPage() {
     </div>
   );
 }
-// --- END OF FILE src/app/terms/page.tsx ---

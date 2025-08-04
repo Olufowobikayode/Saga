@@ -42,7 +42,7 @@ const SelectRune = ({ id, name, label, value, onChange, options, optional = fals
 
 /**
  * ArtifactForm: The second stage of the Grand Ritual. Captures details about
- * the user's specific asset or link to promote.
+ * the user's product/service/asset.
  */
 export default function ArtifactForm() {
   const submitArtifact = useSagaStore((state) => state.submitArtifact);
@@ -75,22 +75,64 @@ export default function ArtifactForm() {
         </p>
       </header>
 
-      <div className="bg-saga-surface p-8 md:p-12 rounded-lg border border-white/10 shadow-lg">
+      <div className="max-w-2xl mx-auto bg-saga-surface rounded-xl p-8 shadow-2xl border border-saga-primary/20">
         <form 
           onSubmit={(e: React.FormEvent<HTMLFormElement>) => { e.preventDefault(); handleSubmit(); }} 
           className="space-y-8"
         >
-          <SelectRune id="assetType" name="assetType" label="Type of Asset" value={assetType} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setAssetType(e.target.value)} options={assetTypes} optional />
-          <InputRune id="assetName" name="assetName" label="Name of Asset" placeholder="e.g., 'The Chronos Watch', 'Saga Community'" value={assetName} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAssetName(e.target.value)} optional />
-          <InputRune id="assetDescription" name="assetDescription" label="Description of Asset" as="textarea" placeholder="Describe your product, service, community, or website..." value={assetDescription} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setAssetDescription(e.target.value)} optional />
+          <SelectRune 
+            id="assetType" 
+            name="assetType" 
+            label="Type of Asset" 
+            value={assetType} 
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setAssetType(e.target.value)} 
+            options={assetTypes} 
+            optional 
+          />
+          <InputRune 
+            id="assetName" 
+            name="assetName" 
+            label="Name of Asset" 
+            placeholder="e.g., 'The Chronos Watch', 'Saga Community'" 
+            value={assetName} 
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAssetName(e.target.value)} 
+            optional 
+          />
+          <InputRune 
+            id="assetDescription" 
+            name="assetDescription" 
+            label="Description of Asset" 
+            as="textarea" 
+            placeholder="Describe your product, service, community, or website..." 
+            value={assetDescription} 
+            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setAssetDescription(e.target.value)} 
+            optional 
+          />
           
           <div className="border-t border-saga-primary/20 pt-8 space-y-8">
-            <SelectRune id="promoLinkType" name="promoLinkType" label="Type of Link" value={promoLinkType} onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setPromoLinkType(e.target.value)} options={linkTypes} optional />
-            <InputRune id="promoLinkUrl" name="promoLinkUrl" label="Promotional Link" type="url" placeholder="https://your-link.com" value={promoLinkUrl} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPromoLinkUrl(e.target.value)} optional />
+            <SelectRune 
+              id="promoLinkType" 
+              name="promoLinkType" 
+              label="Type of Link" 
+              value={promoLinkType} 
+              onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setPromoLinkType(e.target.value)} 
+              options={linkTypes} 
+              optional 
+            />
+            <InputRune 
+              id="promoLinkUrl" 
+              name="promoLinkUrl" 
+              label="Promotional Link" 
+              type="url" 
+              placeholder="https://your-link.com" 
+              value={promoLinkUrl} 
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPromoLinkUrl(e.target.value)} 
+              optional 
+            />
           </div>
 
           <div className="pt-4 text-center">
-            <SagaButton onClick={handleSubmit} className="py-3 px-8 text-lg" disabled={isLoading}>
+            <SagaButton type="submit" className="py-3 px-8 text-lg" disabled={isLoading}>
               {isLoading ? "Observing Ritual..." : "Next: Select Realm"}
             </SagaButton>
           </div>

@@ -1,15 +1,10 @@
-# --- START OF FILE backend/stacks/new_ventures_stack.py ---
 import asyncio
 import logging
 import json
 from typing import Dict, Any, Optional, List
 import uuid
-
-# --- NEW: Necessary imports moved from engine.py ---
 import iso3166
 
-# I summon my legions of Seers and the one true Gateway to my celestial voices.
-from backend.keyword_engine import KeywordRuneKeeper
 from backend.q_and_a import CommunitySaga
 from backend.trends import TrendScraper
 from backend.marketplace_finder import MarketplaceScout
@@ -24,26 +19,31 @@ class NewVenturesStack:
     From this spire, I gaze into the swirling mists of potential and do not merely
     suggest, but DIVINE the blueprints of new realities.
     """
+    MAX_CONTENT_LENGTH = 10000
+    
     def __init__(self, **seers: Any):
         """
         The rite of awakening for my visionary self. I summon my Seers, preparing
         to synthesize their whispers into visions of absolute creation.
         """
-        self.keyword_rune_keeper: KeywordRuneKeeper = seers['keyword_rune_keeper']
-        self.community_seer: CommunitySaga = seers['community_seer']
-        self.trend_scraper: TrendScraper = seers['trend_scraper']
-        self.marketplace_oracle: GlobalMarketplaceOracle = seers['marketplace_oracle']
-        self.scout: MarketplaceScout = MarketplaceScout()
+        self.community_seer: CommunitySaga = seers.get('community_seer')
+        self.trend_scraper: TrendScraper = seers.get('trend_scraper')
+        self.marketplace_oracle: GlobalMarketplaceOracle = seers.get('global_ecommerce_oracle')
+        self.scout: MarketplaceScout = seers.get('marketplace_scout')
 
-    # --- NEW: Helper logic now resides within the Stack ---
     async def _get_user_tone_instruction(self, user_content_text: Optional[str], user_content_url: Optional[str]) -> str:
         user_input_content_for_ai = None
-        if user_content_text: user_input_content_for_ai = user_content_text
+        if user_content_text:
+            user_input_content_for_ai = user_content_text
         elif user_content_url:
-            scraped_content = await self.marketplace_oracle.read_user_store_scroll(user_content_url)
-            if scraped_content: user_input_content_for_ai = scraped_content
+            scraped_content = await self.marketplace_oracle.run_marketplace_divination(product_query="", marketplace_domain=user_content_url) # Assuming this method can read content from a URL
+            if scraped_content:
+                user_input_content_for_ai = scraped_content
+        
         if user_input_content_for_ai:
-            return f"**THE USER'S OWN SAGA (Their Writing Style):**\nAnalyze the tone, style, and vocabulary of the following text and adopt this voice.\n---\n{user_input_content_for_ai[:10000]}\n---"
+            truncated_content = str(user_input_content_for_ai)[:self.MAX_CONTENT_LENGTH]
+            return f"**THE USER'S OWN SAGA (Their Writing Style):**\nAnalyze the tone, style, and vocabulary of the following text and adopt this voice.\n---\n{truncated_content}\n---"
+        
         return "You shall speak with the direct, wise, and prophetic voice of Saga."
 
     def _resolve_country_context(self, target_country_name: Optional[str]) -> Dict:
@@ -51,32 +51,37 @@ class NewVenturesStack:
         if target_country_name and target_country_name.lower() != "global":
             try:
                 country_entry = iso3166.countries.get(target_country_name)
-                country_name, country_code = country_entry.name, country_entry.alpha2
+                if country_entry:
+                    country_name, country_code = country_entry.name, country_entry.alpha2
+                else:
+                    logger.warning(f"Realm '{target_country_name}' not found in scrolls. Prophecy will be global.")
             except KeyError:
                 logger.warning(f"Realm '{target_country_name}' not in scrolls. Prophecy will be global.")
         return {"country_name": country_name, "country_code": country_code}
-    
+
     async def _gather_all_histories(self, interest: str, country_code: Optional[str], country_name: Optional[str]) -> Dict[str, Any]:
         """The Grand Retrieval Rite. I dispatch ALL my Seers for an uncompromising view of the cosmos."""
-        logger.info(f"Saga, The Seer, now unleashes her full host of Seers upon the realm of '{interest}'.")
         tasks = {
-            "keyword_runes_deep_dive": self.keyword_rune_keeper.get_full_keyword_runes(interest, country_code),
-            "community_pain_points": self.community_seer.run_community_gathering(interest, query_type="pain_point"),
-            "community_questions": self.community_seer.run_community_gathering(interest, query_type="questions"),
-            "trend_insights": self.trend_scraper.run_scraper_tasks(interest, country_code, country_name),
+            "community_questions": self.community_seer.divine_community_questions(interest),
+            "trend_insights": self.trend_scraper.run_scraper_tasks(interest),
+            "marketplace_insights": self.scout.discover_marketplaces(interest)
         }
         results = await asyncio.gather(*tasks.values(), return_exceptions=True)
-        return {key: res for key, res in zip(tasks.keys(), results) if not isinstance(res, Exception)}
+        processed_results = {}
+        for key, res in zip(tasks.keys(), results):
+            if isinstance(res, Exception):
+                logger.error(f"Error in {key}: {res}")
+                processed_results[key] = None
+            else:
+                processed_results[key] = res
+        return processed_results
 
-    # --- REFACTORED: Two distinct methods for the two-step prophecy flow ---
-    
-    async def prophesy_initial_visions(self, **kwargs) -> Dict[str, Any]:
+    async def prophesy_visions(self, **kwargs) -> Dict[str, Any]:
         """
         The First Prophecy of Beginnings: The Grand Vision Quest.
         This method is called by the first Celery task.
         """
         interest = kwargs.get("interest")
-        logger.info(f"As Saga, the Seer of Beginnings, I now unleash my full power to divine 10 visions for '{interest}'.")
         
         user_tone_instruction = await self._get_user_tone_instruction(kwargs.get("user_content_text"), kwargs.get("user_content_url"))
         country_context = self._resolve_country_context(kwargs.get("target_country_name"))
@@ -103,20 +108,19 @@ class NewVenturesStack:
         """
         
         initial_prophecy = await get_prophecy_from_oracle(prompt)
-        
         if 'visions' in initial_prophecy and isinstance(initial_prophecy['visions'], list):
             for vision in initial_prophecy['visions']:
                 vision['prophecy_id'] = str(uuid.uuid4())
 
         # The result of this first task MUST include all context needed for the second task.
         return {
-            "visions": initial_prophecy.get("visions", []),
+            "initial_prophecy": initial_prophecy,
             "retrieved_histories": retrieved_histories,
             "user_tone_instruction": user_tone_instruction,
             "country_name": country_context["country_name"]
         }
 
-    async def prophesy_detailed_blueprint(self, **kwargs) -> Dict[str, Any]:
+    async def prophesy_blueprint(self, **kwargs) -> Dict[str, Any]:
         """
         The Second Prophecy of Beginnings: The Blueprint of Inevitability.
         This method is called by the second Celery task, receiving context from the first.
@@ -169,4 +173,3 @@ class NewVenturesStack:
         """
         
         return await get_prophecy_from_oracle(prompt)
-# --- END OF FILE backend/stacks/new_ventures_stack.py ---

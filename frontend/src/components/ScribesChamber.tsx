@@ -1,12 +1,14 @@
-// --- START OF REFACTORED FILE frontend/src/components/ScribesChamber.tsx ---
 'use client';
 
 import React from 'react';
 import { motion } from 'framer-motion';
+import { useSession } from '@/hooks/useSession';
 import { useMarketingStore } from '@/store/marketingStore';
-import { useSession } from '@/hooks/useSession'; // <-- 1. IMPORT HOOK
 
-// SAGA UI: Defining the data for our length selection cards.
+const ERROR_MESSAGES = {
+  SESSION_NOT_READY: "Session is not yet ready. Please wait a moment."
+};
+
 const lengthOptions = [
   {
     id: 'Short',
@@ -35,16 +37,13 @@ const lengthOptions = [
 export default function ScribesChamber() {
   const chosenAssetType = useMarketingStore((state) => state.chosenAssetType);
   const chooseLength = useMarketingStore((state) => state.chooseLength);
-  
-  // -- 2. USE SESSION HOOK ---
   const { sessionId, isLoading: isSessionLoading } = useSession();
 
   const handleLengthSelection = (lengthId: string) => {
     if (isSessionLoading || !sessionId) {
-        alert("Session is not yet ready. Please wait a moment.");
+        alert(ERROR_MESSAGES.SESSION_NOT_READY);
         return;
     }
-    // --- 3. PASS SESSION ID TO STORE ACTION ---
     chooseLength(lengthId, sessionId);
   };
 
@@ -80,7 +79,7 @@ export default function ScribesChamber() {
                          hover:border-saga-primary hover:scale-105 transition-all duration-300 group disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <div className="text-4xl mb-4">{option.icon}</div>
-              <h3 className="font-serif text-2xl font-bold text-saga-secondary mb-2">
+              <h3 className="font-serif text-2xl font-bold text-saga-primary mb-2">
                 {option.title}
               </h3>
               <p className="text-saga-text-dark leading-relaxed">
@@ -93,4 +92,3 @@ export default function ScribesChamber() {
     </motion.div>
   );
 }
-// --- END OF REFACTORED FILE frontend/src/components/ScribesChamber.tsx ---

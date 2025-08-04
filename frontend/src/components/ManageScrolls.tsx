@@ -1,4 +1,3 @@
-// --- START OF FILE src/components/ManageScrolls.tsx ---
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -12,48 +11,53 @@ interface ManageScrollsProps {
   onAddNew: () => void;
 }
 
-/**
- * ManageScrolls: The main dashboard for the Scriptorium. Displays a list of all
- * existing posts with options to edit, delete, or create a new one.
- */
 export default function ManageScrolls({ onEdit, onAddNew }: ManageScrollsProps) {
   const [scrolls, setScrolls] = useState<GrimoirePage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
-  // SAGA LOGIC: Fetch all scrolls from the Grimoire when the component loads.
   const fetchScrolls = async () => {
-    setIsLoading(true);
-    const fetchedScrolls = await getAllScrolls();
-    setScrolls(fetchedScrolls);
-    setIsLoading(false);
+    try {
+      setIsLoading(true);
+      setError('');
+      const fetchedScrolls = await getAllScrolls();
+      setScrolls(fetchedScrolls);
+    } catch (err) {
+      setError('Failed to fetch scrolls. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   useEffect(() => {
     fetchScrolls();
   }, []);
 
-  // SAGA LOGIC: Handle the deletion of a scroll.
   const handleDelete = async (id: string, title: string) => {
-    // A confirmation step to prevent accidental banishment.
     if (!window.confirm(`Are you sure you wish to banish the scroll "${title}" forever? This action cannot be undone.`)) {
       return;
     }
-    
+
     const adminKey = localStorage.getItem('saga-admin-key');
     if (!adminKey) {
       setError("Authentication error. The sacred key is missing.");
       return;
     }
 
-    const result = await deleteScroll(id, adminKey);
-    if (result.success) {
-      setMessage(result.message);
-      // Refresh the list after successful deletion.
-      fetchScrolls();
-    } else {
-      setError(result.message);
+    try {
+      const result = await deleteScroll(id, adminKey);
+      if (result.success) {
+        setMessage(result.message);
+        setError('');
+        fetchScrolls();
+      } else {
+        setError(result.message);
+        setMessage('');
+      }
+    } catch (err) {
+      setError('Failed to delete scroll. Please try again.');
+      setMessage('');
     }
   };
 
@@ -120,4 +124,3 @@ export default function ManageScrolls({ onEdit, onAddNew }: ManageScrollsProps) 
     </motion.div>
   );
 }
-// --- END OF FILE src/components/ManageScrolls.tsx ---

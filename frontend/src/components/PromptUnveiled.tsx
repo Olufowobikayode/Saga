@@ -1,14 +1,34 @@
-// --- START OF FILE src/components/PromptUnveiled.tsx ---
 'use client';
 
 import React from 'react';
 import { motion } from 'framer-motion';
 import SagaButton from './SagaButton';
 
+// SAGA LOGIC: Defining the properties for this component.
+interface PromptUnveiledProps {
+  promptType: string;
+  promptTitle: string;
+  promptContent: string;
+  platformName: string;
+  platformUrl: string;
+  instructions: string;
+  onBack: () => void;
+}
+
 // A helper component for the copyable prompt card.
-const PromptCard = ({ title, content }: { title: string; content: string }) => {
-  const handleCopy = () => {
-    navigator.clipboard.writeText(content);
+const PromptCard: React.FC<{ title: string; content: string }> = ({ title, content }) => {
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(content);
+    } catch (err) {
+      // Fallback for insecure contexts or unsupported browsers
+      const textArea = document.createElement('textarea');
+      textArea.value = content;
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+    }
   };
 
   return (
@@ -27,17 +47,6 @@ const PromptCard = ({ title, content }: { title: string; content: string }) => {
   );
 };
 
-// SAGA LOGIC: Defining the properties for this component.
-interface PromptUnveiledProps {
-  promptType: 'Image' | 'Video';
-  promptTitle: string;
-  promptContent: string;
-  platformName: string;
-  platformUrl: string;
-  instructions: string;
-  onBack: () => void; // A function to return to the previous screen.
-}
-
 /**
  * PromptUnveiled: Displays a generated AI prompt and instructions for its use.
  */
@@ -50,9 +59,8 @@ export default function PromptUnveiled({
   instructions,
   onBack,
 }: PromptUnveiledProps) {
-
   const handlePlatformClick = () => {
-    window.open(platformUrl, '_blank');
+    window.open(platformUrl, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -99,4 +107,3 @@ export default function PromptUnveiled({
     </motion.div>
   );
 }
-// --- END OF FILE src/components/PromptUnveiled.tsx ---

@@ -1,13 +1,12 @@
-// --- START OF REFACTORED FILE src/app/loom/page.tsx ---
-'use client'; 
+'use client';
 
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import StrategySidebar from '@/components/StrategySidebar';
 import WeaverManager from '@/components/WeaverManager';
 import { useContentStore } from '@/store/contentStore';
 import { useSagaStore } from '@/store/sagaStore';
-import StrategySidebar from '@/components/StrategySidebar'; // <-- 1. IMPORT THE SIDEBAR
 
 /**
  * The Weaver's Loom: The main page for the Content Saga Stack.
@@ -15,15 +14,13 @@ import StrategySidebar from '@/components/StrategySidebar'; // <-- 1. IMPORT THE
  */
 export default function LoomPage() {
   const router = useRouter();
-
-  const beginWeaving = useContentStore((state) => state.beginWeaving);
-  const contentStatus = useContentStore((state) => state.status);
   const grandStrategyData = useSagaStore((state) => state.strategyData);
+  const contentStatus = useContentStore((state) => state.status);
+  const beginWeaving = useContentStore((state) => state.beginWeaving);
 
   useEffect(() => {
     if (contentStatus === 'idle') {
       if (!grandStrategyData || !grandStrategyData.prophecy) {
-        alert("A Grand Strategy is required to use the Weaver's Loom. Returning to the Altar of Inquiry.");
         router.push('/consult');
       } else {
         const tacticalInterest = grandStrategyData.prophecy?.the_three_great_sagas[1]?.prime_directive || grandStrategyData.prophecy?.divine_summary || 'a compelling topic';
@@ -34,12 +31,9 @@ export default function LoomPage() {
 
   return (
     <div className="bg-cosmic-gradient min-h-screen py-12 md:py-20 px-4 relative">
-     
-      {/* --- 2. ADD THE SIDEBAR COMPONENT HERE --- */}
       <StrategySidebar />
-
+      
       <div className="max-w-4xl mx-auto">
-        
         <header className="text-center mb-12">
           <h1 className="font-serif text-5xl md:text-6xl font-bold text-saga-secondary">
             The Weaver's Loom
@@ -60,4 +54,3 @@ export default function LoomPage() {
     </div>
   );
 }
-// --- END OF REFACTORED FILE src/app/loom/page.tsx ---

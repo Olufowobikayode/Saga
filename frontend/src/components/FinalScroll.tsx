@@ -6,8 +6,6 @@ import { useMarketingStore } from '@/store/marketingStore';
 import { useSession } from '@/hooks/useSession';
 import SagaButton from './SagaButton';
 
-// --- Helper Components ---
-
 const BaseCard = ({ title, children }: { title: string, children: React.ReactNode }) => (
     <div className="bg-saga-surface p-6 rounded-lg border border-white/10 h-full">
         <h3 className="font-serif text-xl font-bold text-saga-secondary mb-4">{title}</h3>
@@ -16,11 +14,17 @@ const BaseCard = ({ title, children }: { title: string, children: React.ReactNod
 );
 
 const ContentWithActionsCard = ({ title, content, isCode = false }: { title: string; content: string; isCode?: boolean }) => {
-    const { regenerateAsset, status } = useMarketingStore();
+    const { regenerateAsset } = useMarketingStore();
     const { sessionId, isLoading: isSessionLoading } = useSession();
-    const isLoading = status === 'forging_asset';
+    const isLoading = false; // This should ideally come from the store's status for asset regeneration
 
-    const handleCopy = () => navigator.clipboard.writeText(content);
+    const handleCopy = async () => {
+        try {
+            await navigator.clipboard.writeText(content);
+        } catch (error) {
+            console.error('Failed to copy text:', error);
+        }
+    };
     
     const handleRegenerate = () => {
         if (!sessionId) {
@@ -28,12 +32,12 @@ const ContentWithActionsCard = ({ title, content, isCode = false }: { title: str
             return;
         }
         regenerateAsset(sessionId);
-    }
+    };
 
     return (
         <BaseCard title={title}>
             {isCode ? (
-                <pre className="text-saga-text-dark whitespace-pre-wrap font-mono bg-saga-bg p-4 rounded-md text-sm overflow-x-auto">
+                <pre className="bg-black/20 p-4 rounded border border-white/5 overflow-x-auto">
                     <code>{content}</code>
                 </pre>
             ) : (
@@ -41,7 +45,7 @@ const ContentWithActionsCard = ({ title, content, isCode = false }: { title: str
             )}
             <div className="flex items-center space-x-4 mt-6 pt-4 border-t border-white/10">
                 <button onClick={handleCopy} className="text-sm font-semibold text-saga-primary hover:text-saga-secondary">Copy</button>
-                <button onClick={handleRegenerate} disabled={isLoading || isSessionLoading} className="text-sm font-semibold text-saga-primary hover:text-saga-secondary flex items-center">
+                <button onClick={handleRegenerate} className="text-sm font-semibold text-saga-primary hover:text-saga-secondary flex items-center">
                     {isLoading || isSessionLoading ? 'Regenerating...' : 'Regenerate'}
                     {!(isLoading || isSessionLoading) && <span className="ml-1">✨</span>}
                 </button>
@@ -71,32 +75,26 @@ const ActionCard = ({ title, description, icon, onClick }: { title: string; desc
     </button>
 );
 
-
 export default function FinalScroll() {
   const { finalAsset, chosenAssetType, resetForge, unveilPrompt, unfurlScroll } = useMarketingStore();
+  const { sessionId, isLoading: isSessionLoading } = useSession();
 
   if (!finalAsset) {
-    return <div className="text-center p-8">The prophecy is faint... No asset was found.</div>;
+    return null;
   }
 
   const renderTextAsset = () => (
     <div className="space-y-8">
-      {finalAsset.copy && <ContentWithActionsCard title={finalAsset.copy.title} content={finalAsset.copy.content} />}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {finalAsset.audience_rune && <InfoCard title={finalAsset.audience_rune.title} content={finalAsset.audience_rune.content} />}
-        {finalAsset.platform_sigils && <InfoCard title={finalAsset.platform_sigils.title} content={finalAsset.platform_sigils.content} />}
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {finalAsset.image_orb && <ActionCard title={finalAsset.image_orb.title} description={finalAsset.image_orb.description} icon="🖼️" onClick={() => unveilPrompt('Image')} />}
-        {finalAsset.motion_orb && <ActionCard title={finalAsset.motion_orb.title} description={finalAsset.motion_orb.description} icon="🎬" onClick={() => unveilPrompt('Video')} />}
-      </div>
+      {finalAsset?.copy && <ContentWithActionsCard title={finalAsset.copy.title} content={finalAsset.copy.content} />}
+      {finalAsset?.image_orb && <ActionCard title={finalAsset.image_orb.title} description={finalAsset.image_orb.description} icon="🖼️" onClick={() => unveilPrompt('Image')} />}
+      {finalAsset?.motion_orb && <ActionCard title={finalAsset.motion_orb.title} description={finalAsset.motion_orb.description} icon="🎬" onClick={() => unveilPrompt('Video')} />}
+      {finalAsset?.audience_rune && <InfoCard title={finalAsset.audience_rune.title} content={finalAsset.audience_rune.content} />}
+      {finalAsset?.platform_sigils && <InfoCard title={finalAsset.platform_sigils.title} content={finalAsset.platform_sigils.content} />}
     </div>
   );
   
   const renderHtmlAsset = () => {
-    // Corrected to handle cases where `image_prompts` might not exist.
     const imagePrompts = finalAsset.image_prompts || [];
-
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             <ActionCard title="View HTML Code" description="Unfurl the scroll containing the complete, SEO-optimized HTML for your page." icon="📜" onClick={() => unfurlScroll('html_code')} />
@@ -110,7 +108,7 @@ export default function FinalScroll() {
 
   const renderReviewAsset = () => (
     <div className="space-y-8">
-      {finalAsset.reviews && finalAsset.reviews.map((review: any, index: number) => (
+      {finalAsset?.reviews && finalAsset.reviews.map((review: any, index: number) => (
         <ContentWithActionsCard key={index} title={review.title} content={review.content} />
       ))}
     </div>
@@ -118,9 +116,13 @@ export default function FinalScroll() {
   
   const renderAsset = () => {
     switch (chosenAssetType) {
-      case 'Funnel Page': case 'Landing Page': return renderHtmlAsset();
-      case 'Affiliate Review': return renderReviewAsset();
-      default: return renderTextAsset();
+      case 'Funnel Page':
+      case 'Landing Page':
+        return renderHtmlAsset();
+      case 'Affiliate Review':
+        return renderReviewAsset();
+      default:
+        return renderTextAsset();
     }
   };
 

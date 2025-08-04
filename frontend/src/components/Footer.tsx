@@ -1,17 +1,15 @@
-// --- START OF FILE src/components/Footer.tsx ---
-import React from 'react';
-import Link from 'next/link'; // Next.js component for optimized, client-side navigation.
+import React, { useMemo } from 'react';
+import Link from 'next/link';
 
 /**
  * The Footer: The foundation of the temple, containing essential links and legal notices.
  */
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
+  const currentYear = useMemo(() => new Date().getFullYear(), []);
 
   return (
     <footer className="bg-saga-surface border-t border-white/10 py-8 px-4">
       <div className="max-w-5xl mx-auto text-center text-saga-text-dark">
-        
         {/* Navigation Links */}
         <div className="flex justify-center items-center space-x-6 mb-4">
           <Link href="/about" className="hover:text-saga-primary transition-colors">
@@ -41,4 +39,3 @@ export default function Footer() {
     </footer>
   );
 }
-// --- END OF FILE src/components/Footer.tsx ---

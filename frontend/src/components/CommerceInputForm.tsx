@@ -6,7 +6,6 @@ import { useCommerceStore, AuditType, ArbitrageMode } from '@/store/commerceStor
 import { useSession } from '@/hooks/useSession';
 import InputRune from './InputRune';
 import SagaButton from './SagaButton';
-import ErrorMessage from './ErrorMessage';
 
 const SelectRune = ({ id, label, name, value, onChange, options }: {
     id: string;
@@ -29,35 +28,54 @@ const SelectRune = ({ id, label, name, value, onChange, options }: {
     </div>
 );
 
-export default function CommerceInputForm() {
-  const { chosenProphecyType, chosenAuditType, chosenArbitrageMode, forgeProphecy, status, error } = useCommerceStore();
-  const isLoading = status === 'forging_prophecy';
-  
-  const { sessionId, isLoading: isSessionLoading } = useSession();
+interface FormData {
+  statement_text?: string;
+  product_name?: string;
+  buy_from_url?: string;
+  sell_on_url?: string;
+  social_selling_price?: string;
+  social_platform?: string;
+  ads_daily_budget?: string;
+  desired_profit_per_product?: string;
+  store_url?: string;
+  location_type?: string;
+}
 
-  const [formData, setFormData] = useState<any>({});
-  
-  // CORRECTED: Using specific handlers for each input type to ensure type safety.
+const ErrorMessage = ({ error, onRetry }: { error: string | null; onRetry: () => void }) => {
+  if (!error) return null;
+  return (
+    <div className="text-center text-red-400 mt-4">
+      <p>{error}</p>
+      <button onClick={onRetry} className="mt-2 text-saga-primary hover:underline">Retry</button>
+    </div>
+  );
+};
+
+export default function CommerceInputForm() {
+  const { forgeProphecy, error, status, chosenProphecyType, chosenAuditType, chosenArbitrageMode } = useCommerceStore();
+  const { sessionId, isLoading: isSessionLoading } = useSession();
+  const [formData, setFormData] = useState<FormData>({});
+  const isLoading = status === 'forging_prophecy';
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
   };
-  
+
   const handleTextAreaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-      setFormData({ ...formData, [e.target.name]: e.target.value });
+    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleSubmit = () => {
     if (isSessionLoading || !sessionId) {
-      alert("Session is not yet ready. Please wait a moment.");
       return;
     }
     forgeProphecy(formData, sessionId);
   };
-  
+
   const handleRetry = () => {
     handleSubmit();
   };
